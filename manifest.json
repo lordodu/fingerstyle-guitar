@@ -1,0 +1,18 @@
+{
+  "name": "指弹吉他自学工作台",
+  "short_name": "指弹吉他",
+  "description": "4档带谱每日训练 + 1~5星免费友好歌单（iPad/电脑通用）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#2E231E",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
