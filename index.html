@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="指弹吉他">
+<meta name="theme-color" content="#2E231E">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>指弹吉他自学工作台 v6.4 · iPad/电脑通用 · B站App直跳 + 4档带谱训练</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --card: #FFFFFF;
+    --card-soft: #F4EFE6;
+    --ink: #2C221E;
+    --ink-muted: #6E5D53;
+    --line: #E6DDD0;
+    --accent: #B86B35;
+    --accent-dark: #945225;
+    --accent-soft: #FBF0E6;
+    --bass: #3C5A4B;
+    --green: #3D7A5A;
+    --green-soft: #EAF5EE;
+    --blue: #2F6B8E;
+    --blue-soft: #EBF4FA;
+    --danger: #B84A39;
+    --danger-soft: #FDF0EE;
+    --shadow: 0 4px 18px rgba(44, 34, 30, 0.06);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  button, a, select, input, .tuner-btn, .chord-card, .tech-card, .plan-card-btn { touch-action: manipulation; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #2E231E 0%, #4A3529 100%);
+    color: #FDF9F3;
+    padding: 18px 20px 15px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 { font-size: 20px; font-weight: 700; }
+  .brand p { font-size: 13px; color: #DFD2C4; margin-top: 3px; }
+  .stats-pill { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: #FDF9F3;
+  }
+  .pill strong { color: #F5B971; }
+
+  /* Tabs */
+  nav.tabs {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 247, 242, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 16px;
+  }
+  .tabs-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-muted);
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 3px 10px rgba(184, 107, 53, 0.25);
+  }
+
+  main { max-width: 1240px; margin: 18px auto 0; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-sub { font-size: 13px; color: var(--ink-muted); margin-bottom: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Buttons & Inputs */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.16s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+  .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-green:hover { background: #2e6046; color: #fff; border-color: #2e6046; }
+  .btn-blue { background: var(--blue-soft); color: var(--blue); border-color: #C3DCEB; }
+  .btn-blue:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #ECCAC4; }
+  .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .status-select {
+    padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; font-size: 12px; font-weight: 600; color: var(--ink);
+  }
+  .search-input {
+    flex: 1; min-width: 200px; padding: 8px 13px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff; font-size: 13.5px; color: var(--ink);
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(184,107,53,0.12); }
+
+  /* Tuner & Metronome */
+  .tuner-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+  .tuner-btn {
+    background: var(--card-soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tuner-btn:hover, .tuner-btn.ringing { background: var(--accent-soft); border-color: var(--accent); }
+  .tuner-btn .s-num { font-size: 11px; color: var(--ink-muted); }
+  .tuner-btn .s-note { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .tuner-btn .s-hz { font-size: 11px; color: var(--accent); }
+
+  .metro-box {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    background: var(--card-soft); padding: 11px 13px; border-radius: 12px; margin-top: 8px;
+  }
+  .metro-bpm { font-size: 22px; font-weight: 800; color: var(--accent); min-width: 76px; }
+  .metro-dots { display: flex; gap: 7px; align-items: center; }
+  .metro-dot { width: 12px; height: 12px; border-radius: 50%; background: #D8CEC1; transition: all 0.08s; }
+  .metro-dot.beat-1 { background: var(--accent); transform: scale(1.28); }
+  .metro-dot.beat-on { background: var(--green); transform: scale(1.18); }
+
+  /* 4 Duration Plan Selector */
+  .plan-switcher {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 760px) { .plan-switcher { grid-template-columns: repeat(2, 1fr); } }
+  .plan-card-btn {
+    border: 2px solid var(--line);
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 10px 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .plan-card-btn:hover { border-color: var(--accent); background: #fff; }
+  .plan-card-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 4px 12px rgba(184, 107, 53, 0.16);
+  }
+  .plan-time { font-size: 17px; font-weight: 800; color: var(--accent-dark); }
+  .plan-label { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 1px; }
+  .plan-hint { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+
+  .plan-flow-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    background: #FFFDF8; border: 1px dashed #DFD4C5; border-radius: 10px;
+    padding: 8px 12px; margin-bottom: 12px; font-size: 12px; color: var(--ink-muted);
+  }
+  .flow-node {
+    background: var(--card-soft); color: var(--ink); font-weight: 700;
+    padding: 2px 9px; border-radius: 999px; font-size: 12px;
+  }
+  .flow-node.is-rest { background: #EBF4FA; color: var(--blue); }
+  .flow-arrow { color: #B7A99A; font-weight: 800; }
+
+  /* Routine Items with Embedded Playable SVG Drill TABs */
+  .routine-list { display: grid; gap: 14px; }
+  .routine-item {
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--card);
+    box-shadow: 0 2px 10px rgba(44,34,30,0.03);
+  }
+  .routine-item.done { background: #F5FBF7; border-color: #B4D7C3; }
+  .routine-item.is-rest { background: #F5F9FC; border-color: #C7DCEB; }
+  .step-top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .routine-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 240px; }
+  .step-badge {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .routine-item.done .step-badge { background: var(--green); color: #fff; }
+  .phase-pill {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-dark); margin-right: 6px; vertical-align: middle;
+  }
+  .routine-item.is-rest .phase-pill { background: var(--blue-soft); color: var(--blue); }
+  .routine-meta h3 { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .routine-meta .r-cue { font-size: 12.5px; color: var(--ink-muted); margin-top: 3px; }
+  .routine-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .timer-display {
+    font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 700;
+    color: var(--accent); background: var(--accent-soft); padding: 4px 9px; border-radius: 8px;
+    min-width: 60px; text-align: center;
+  }
+
+  /* Inline Drill Sheet Music Viewport */
+  .drill-tab-box {
+    margin-top: 12px; background: #FFFDF9; border: 1px solid #E6DDD0;
+    border-radius: 12px; padding: 12px 13px;
+  }
+  .drill-tab-box.collapsed { display: none; }
+  .drill-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #EAE1D5;
+  }
+  .speed-group { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .speed-btn {
+    border: none; background: transparent; padding: 4px 8px; font-size: 11.5px; font-weight: 700;
+    color: var(--ink-muted); cursor: pointer;
+  }
+  .speed-btn.active { background: var(--accent); color: #fff; }
+  .sheet-section-title {
+    font-size: 12px; font-weight: 800; color: var(--accent-dark);
+    background: var(--accent-soft); display: inline-block;
+    padding: 2px 9px; border-radius: 6px; margin-bottom: 6px;
+  }
+  .svg-sheet-row {
+    width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 8px; padding-bottom: 4px;
+    border-bottom: 1px dashed #EAE1D5;
+  }
+  .svg-sheet-row:last-child { border-bottom: none; margin-bottom: 0; }
+  .svg-sheet-row svg { display: block; width: 100%; height: auto; min-width: 520px; }
+  @media (pointer: coarse) {
+    .btn { min-height: 36px; padding: 7px 13px; }
+    .btn-sm { min-height: 34px; padding: 6px 11px; }
+    .tuner-btn { padding: 11px 4px; }
+    .tab-btn { padding: 10px 18px; }
+  }
+  .svg-step-hit { cursor: pointer; }
+  .svg-step-hit:hover rect.hit-bg { fill: rgba(184, 107, 53, 0.10); }
+  .svg-mini-chord { cursor: pointer; }
+  .svg-mini-chord:hover rect.mc-bg { fill: #FBF0E6; stroke: #B86B35; }
+  .tab-legend-mini {
+    font-size: 11.5px; color: var(--ink-muted); margin-left: auto;
+  }
+
+  .plan-progress-bar {
+    height: 8px; background: #EAE2D6; border-radius: 999px; overflow: hidden; margin-bottom: 12px;
+  }
+  .plan-progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.25s; }
+
+  /* ==================== PLAYLIST WITH DIRECTORY TOC ==================== */
+  .playlist-layout {
+    display: grid;
+    grid-template-columns: 275px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .playlist-layout { grid-template-columns: 1fr; } }
+
+  .toc-sidebar {
+    position: sticky; top: 66px; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow);
+    max-height: calc(100vh - 86px); overflow-y: auto;
+  }
+  @media (max-width: 960px) { .toc-sidebar { position: static; max-height: none; } }
+  .toc-head { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .toc-group { margin-bottom: 8px; border-bottom: 1px dashed #ECE3D7; padding-bottom: 8px; }
+  .toc-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .toc-tier-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700;
+    color: var(--ink); text-decoration: none; transition: background 0.15s;
+  }
+  .toc-tier-row:hover { background: var(--accent-soft); color: var(--accent-dark); }
+  .toc-count { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--card-soft); color: var(--ink-muted); }
+  .toc-toggle-sub { border: none; background: transparent; cursor: pointer; font-size: 11px; color: var(--ink-muted); padding: 2px 5px; }
+  .toc-song-links { display: none; padding-left: 10px; margin-top: 4px; max-height: 230px; overflow-y: auto; }
+  .toc-song-links.open { display: block; }
+  .toc-song-a { display: block; font-size: 12px; color: var(--ink-muted); text-decoration: none; padding: 3px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toc-song-a:hover { background: var(--card-soft); color: var(--accent-dark); }
+
+  .toolbar-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar-row + .toolbar-row { margin-top: 10px; }
+  .chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 12.5px; font-weight: 600; color: var(--ink-muted); cursor: pointer; transition: all 0.15s; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .star-section { margin-bottom: 24px; scroll-margin-top: 72px; }
+  .star-section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: linear-gradient(90deg, #FBF0E6 0%, #FAF7F2 100%); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 10px 10px 0; margin-bottom: 12px; }
+  .star-section-header h2 { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .star-section-header span { font-size: 12.5px; color: var(--ink-muted); }
+
+  .song-cards-grid { display: grid; gap: 12px; }
+  .pl-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(44,34,30,0.04); transition: border-color 0.2s, box-shadow 0.2s; scroll-margin-top: 84px; }
+  .pl-card:hover { border-color: #D7C6B4; }
+  .pl-card.highlight-flash { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(184,107,53,0.22); }
+  .pl-card.is-fav { border-left: 4px solid #D98A2B; }
+  .pl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .pl-title-wrap { flex: 1; min-width: 220px; }
+  .pl-title { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+  .pl-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; align-items: center; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .star-1 { background: #E9F5EE; color: #2D6A4A; }
+  .star-2 { background: #EEF4FB; color: #2B5E8A; }
+  .star-3 { background: #FBF1E3; color: #A65D24; }
+  .star-4 { background: #F8ECEF; color: #9C3E56; }
+  .star-5 { background: #EFEAF7; color: #5C3D8E; }
+  .tag-std { background: #EAF5EE; color: #2E6A49; }
+  .tag-alt { background: #FDF3E7; color: #9C5A1E; }
+  .tag-cat { background: var(--card-soft); color: var(--ink-muted); }
+  .tag-score-free { background: #E3F6EC; color: #1F6842; border: 1px solid #B5DFC9; }
+  .tag-score-vid { background: #F3EFEA; color: #6E5D53; }
+
+  .pl-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .fav-btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; font-weight: 700; color: var(--ink-muted); }
+  .fav-btn.active { background: #FFF6E5; border-color: #E2A94B; color: #B56C10; }
+  .pl-note { font-size: 12.5px; color: var(--ink-muted); margin-top: 7px; }
+  .score-bar { margin-top: 9px; padding: 7px 10px; border-radius: 9px; background: #FBF9F5; border: 1px dashed #DFD4C5; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-muted); }
+  .score-bar.has-free { background: #F1FAF5; border: 1px solid #C2E3D0; color: #245A3D; }
+
+  .video-list { display: grid; gap: 7px; margin-top: 9px; }
+  .video-link-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #D3E4F0; border-radius: 9px; padding: 8px 11px; transition: all 0.15s; }
+  .video-link-card:hover { border-color: var(--blue); background: var(--blue-soft); }
+  .vl-title { font-size: 13px; font-weight: 700; color: var(--blue); }
+  .vl-meta { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+  .vl-go { font-size: 12px; font-weight: 700; color: #fff; background: var(--blue); padding: 4px 10px; border-radius: 8px; white-space: nowrap; text-decoration: none; }
+  .vl-go:hover { background: #235472; }
+  .vl-app { font-size: 12px; font-weight: 700; color: #FB7299; background: #FFF0F4; border: 1px solid #FAC8D6; padding: 4px 9px; border-radius: 8px; white-space: nowrap; text-decoration: none; }
+  .vl-app:hover { background: #FB7299; color: #fff; border-color: #FB7299; }
+  .vl-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .vl-copy { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); background: var(--card-soft); border: 1px solid var(--line); padding: 4px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  .vl-copy:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* Toast & Modal */
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(100px); background: #2C221E; color: #FDF9F3; padding: 11px 18px; border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,0.28); display: flex; align-items: center; gap: 12px; font-size: 13.5px; z-index: 90; opacity: 0; transition: all 0.22s; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast button { background: #F5B971; color: #2C221E; border: none; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(44,34,30,0.52); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: var(--card); border-radius: 16px; max-width: 640px; width: 100%; max-height: 82vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px rgba(0,0,0,0.28); }
+  .modal-head { padding: 15px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+  .modal-body { padding: 14px 18px; overflow-y: auto; display: grid; gap: 8px; }
+  .trash-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-soft); }
+
+  /* Guide / Chord / Tech */
+  .chord-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .chord-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 8px 8px; text-align: center; cursor: pointer; transition: all 0.16s; }
+  .chord-card:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+  .chord-card .ch-name { font-size: 15px; font-weight: 800; color: var(--accent-dark); margin-bottom: 2px; }
+  .chord-card .ch-tip { font-size: 11px; color: var(--ink-muted); line-height: 1.4; margin-top: 4px; text-align: left; padding: 0 2px; }
+  .finger-legend { font-size: 12px; color: var(--ink-muted); font-weight: 400; }
+  .pima-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  @media (max-width: 720px) { .pima-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pima-card { background: var(--card-soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
+  .pima-letter { font-size: 28px; font-weight: 900; color: var(--accent); line-height: 1.1; }
+  .pima-name { font-size: 14px; font-weight: 700; margin-top: 4px; }
+  .pima-desc { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+  .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 12px; margin-top: 12px; }
+  .tech-card { background: #FFFDF9; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: all 0.16s; }
+  .tech-card:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+  .tech-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tech-sym { font-family: ui-monospace, Consolas, monospace; font-size: 16px; font-weight: 900; color: var(--accent-dark); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; }
+  .tech-name { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .tech-desc { font-size: 12px; color: var(--ink-muted); line-height: 1.5; }
+  .tech-svg-box { background: #fff; border: 1px dashed #E2D7C8; border-radius: 8px; padding: 4px 6px; text-align: center; }
+  .tech-play-hint { font-size: 11px; font-weight: 700; color: var(--blue); margin-top: auto; }
+  .warn-box { background: #FDF3EF; border-left: 4px solid #C85A32; padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 12.5px; color: #6E321B; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🎸 指弹吉他自学工作台 v6.4</h1>
+      <p>电脑 / iPad 通用（支持主屏幕离线 + B站App直跳）· 4 档带谱训练 · 89 首 1~5 星免费歌单</p>
+    </div>
+    <div class="stats-pill">
+      <div class="pill">累计打卡：<strong id="statDays">0</strong> 天</div>
+      <div class="pill">歌单保留：<strong id="statActiveSongs">89</strong> 首</div>
+      <div class="pill">已拿下：<strong id="statMastered">0</strong> 首</div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="daily">📅 每日带谱训练（4 档时长）</button>
+    <button class="tab-btn" data-tab="playlist">🎵 星级指弹歌单库（89 首 · 含目录可自删）</button>
+    <button class="tab-btn" data-tab="guide">✋ 和弦图 · 8大技巧符号 · 手型速查</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ==================== PANEL 1: DAILY TRAINING WITH EMBEDDED DRILL TABS ==================== -->
+  <section id="panel-daily" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>🎚️ 真木吉他调音参考音</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <select id="tunerModeSelect" class="status-select" aria-label="调弦模式">
+              <option value="standard">标准调弦 EADGBE</option>
+              <option value="dropd">Dropped D（6弦降D）</option>
+              <option value="dadgad">特殊 DADGAD（奇迹的山/花）</option>
+            </select>
+            <select id="toneModeSelect" class="status-select" aria-label="音色模式">
+              <option value="steel">🎸 民谣钢弦</option>
+              <option value="nylon">🎻 古典尼龙弦</option>
+            </select>
+          </div>
+        </div>
+        <div class="tuner-row" id="tunerRow"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🥁 随手节拍器</span>
+          <select id="metroMeter" class="status-select" aria-label="拍号">
+            <option value="4">4/4 拍（最常用）</option>
+            <option value="3">3/4 拍（华尔兹）</option>
+            <option value="6">6/8 拍（摇曳）</option>
+          </select>
+        </div>
+        <div class="metro-box">
+          <div class="metro-bpm"><span id="metroBpmText">65</span> <span style="font-size:12px;font-weight:600">BPM</span></div>
+          <input id="metroSlider" type="range" min="40" max="160" value="65" style="flex:1;min-width:110px;accent-color:var(--accent)">
+          <div class="metro-dots" id="metroDots"></div>
+          <button id="metroToggleBtn" class="btn btn-primary">▶ 开启节拍器</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>⏱️ 选今天的时间，直接看谱跟弹</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="toggleAllTabsBtn" class="btn btn-sm">🔼 收起全部练习谱</button>
+          <button id="resetPlanStepsBtn" class="btn btn-sm" style="display:none;">↺ 恢复本档被删步骤</button>
+          <button id="finishDayBtn" class="btn btn-green btn-sm">✓ 完成今日打卡</button>
+        </div>
+      </div>
+
+      <div class="plan-switcher" id="planSwitcher"></div>
+      <div class="plan-flow-bar" id="planFlowBar"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px;">
+        <strong id="activePlanTitle"></strong>
+        <span id="activePlanProgressText" style="color:var(--ink-muted)"></span>
+      </div>
+      <div class="plan-progress-bar"><div class="plan-progress-fill" id="activePlanProgressFill"></div></div>
+
+      <div class="routine-list" id="routineList"></div>
+    </div>
+
+    <div class="warn-box">
+      <strong>护手提醒：</strong>指尖起茧微痛正常；若<strong>手腕、虎口或指关节刺痛酸胀，立刻停练休息</strong>。每条练习谱上方迷你和弦图点击可直接听和弦，谱面任意一拍点击即可跳转播放。
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 2: STAR-RATED PLAYLIST WITH TOC & DELETE ==================== -->
+  <section id="panel-playlist" class="panel">
+    <div class="playlist-layout">
+      <aside class="toc-sidebar" id="tocSidebar">
+        <div class="toc-head">
+          <span>📑 歌单目录</span>
+          <button type="button" class="btn btn-sm" id="tocExpandAllBtn">展开歌名</button>
+        </div>
+        <div id="tocContent"></div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:7px;">
+          <a href="#free-score-hubs" class="toc-tier-row" style="background:var(--green-soft);color:var(--green);">
+            <span>🌐 免费曲谱总站 & UP主页</span>
+            <span class="toc-count">7 站</span>
+          </a>
+          <button type="button" class="btn btn-sm" id="openTrashBtn">🗑️ 回收站（<span id="trashCount">0</span>）</button>
+          <button type="button" class="btn btn-sm btn-blue" id="exportMdBtn">📥 导出删选后的歌单 (.md)</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm" id="backupStateBtn" style="flex:1;" title="导出打卡/删歌/收藏记录用于同步到iPad">📤 备份记录</button>
+            <button type="button" class="btn btn-sm" id="restoreStateBtn" style="flex:1;" title="导入另一台设备的记录">📥 恢复记录</button>
+            <input type="file" id="restoreStateFile" accept=".json" style="display:none;">
+          </div>
+        </div>
+      </aside>
+
+      <div>
+        <div class="toolbar-box">
+          <div class="toolbar-row">
+            <input id="plSearch" class="search-input" type="search" placeholder="🔍 搜歌名 / 歌手 / UP主（如：周杰伦、宫崎骏、漫漫学童、伟康、Pirafu、电子马龙）...">
+            <select id="plProgFilter" class="status-select" aria-label="进度筛选">
+              <option value="all">全部进度</option>
+              <option value="fav">⭐ 仅看已收藏想练</option>
+              <option value="learning">🔥 仅看正在练</option>
+              <option value="mastered">✅ 仅看已拿下</option>
+              <option value="todo">○ 仅看未练</option>
+            </select>
+          </div>
+          <div class="toolbar-row">
+            <button type="button" class="chip active" data-star="all">全部星级</button>
+            <button type="button" class="chip" data-star="1">⭐ 1星入门</button>
+            <button type="button" class="chip" data-star="2">⭐⭐ 2星新手主力</button>
+            <button type="button" class="chip" data-star="3">⭐⭐⭐ 3星进阶主力</button>
+            <button type="button" class="chip" data-star="4">⭐⭐⭐⭐ 4星中高阶</button>
+            <button type="button" class="chip" data-star="5">⭐⭐⭐⭐⭐ 5星天花板</button>
+            <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin-left:auto;">
+              <input type="checkbox" id="onlyStandardCheck"> 只看标准调弦（免拧弦）
+            </label>
+            <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="onlyDirectFreeCheck"> 只看免费原谱/网盘谱
+            </label>
+          </div>
+        </div>
+
+        <div id="playlistContainer"></div>
+
+        <div class="card" id="free-score-hubs" style="scroll-margin-top:72px;">
+          <div class="card-title">🌐 附：零收费「免费曲谱网站 + 宝藏 UP 主主页」直达（7 站）</div>
+          <div class="video-list">
+            <div class="video-link-card">
+              <div style="flex:1;min-width:220px;"><div class="vl-title">Guitar Tab Maker（Deak Tee）— 分初/中/高三级 · 免登录免费直下 PDF + 同源视频</div><div class="vl-meta">PDF 完全免费（仅 .gp 收费），谱与视频 100% 一致</div></div>
+              <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://www.guitartabmaker.com/p/fingerstyle-guitar-tabs.html', this)">📋 复制</button><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.guitartabmaker.com/p/fingerstyle-guitar-tabs.html">打开网站 ↗</a></div>
+            </div>
+            <div class="video-link-card">
+              <div style="flex:1;min-width:220px;"><div class="vl-title">This is Classical Guitar — Grade 1–8 分级 + 68 首 Free 免费 PDF + 逐页视频课</div><div class="vl-meta">系统指弹进阶天花板</div></div>
+              <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://www.thisisclassicalguitar.com/graded-classical-guitar-sheet-music-and-lessons/', this)">📋 复制</button><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.thisisclassicalguitar.com/graded-classical-guitar-sheet-music-and-lessons/">打开网站 ↗</a></div>
+            </div>
+            <div class="video-link-card">
+              <div style="flex:1;min-width:220px;"><div class="vl-title">吉他社（国内直连）— 13,900+ 指弹图片谱（免登录高清看谱/打印）</div><div class="vl-meta">华语流行极全，部分直接嵌同源 B 站视频</div></div>
+              <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://www.jitashe.org/tag/102/', this)">📋 复制</button><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.jitashe.org/tag/102/">打开网站 ↗</a></div>
+            </div>
+            <div class="video-link-card">
+              <div style="flex:1;min-width:220px;"><div class="vl-title">Mutopia Project — 395 首开源公版古典吉他免费 PDF 总库</div><div class="vl-meta">卡鲁利、索尔、巴赫、塔雷加等全套免注册直下</div></div>
+              <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://www.mutopiaproject.org/cgibin/make-table.cgi?Instrument=Guitar', this)">📋 复制</button><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.mutopiaproject.org/cgibin/make-table.cgi?Instrument=Guitar">打开网站 ↗</a></div>
+            </div>
+            <div class="video-link-card">
+              <div style="flex:1;min-width:220px;"><div class="vl-title">B 站「吉他-漫漫学童」主页 — 标好 1★~3★ + 同步动态六线谱/和弦图/简谱</div><div class="vl-meta">看视频画面即可免费跟谱</div></div>
+              <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://space.bilibili.com/21956894', this)">📋 复制</button><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://space.bilibili.com/21956894">打开主页 ↗</a></div>
+            </div>
+            <div class="video-link-card">
+              <div style="flex:1;min-width:220px;"><div class="vl-title">B 站「Pirafu」主页 — 78 部带谱教学 + 简介附免费百度网盘曲谱</div><div class="vl-meta">覆盖 1★~5★，零付费门槛</div></div>
+              <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://space.bilibili.com/76680499', this)">📋 复制</button><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://space.bilibili.com/76680499">打开主页 ↗</a></div>
+            </div>
+            <div class="video-link-card">
+              <div style="flex:1;min-width:220px;"><div class="vl-title">B 站「大智吉他」主页 — 保姆级独奏教学 + 公众号/专栏免费乐谱</div><div class="vl-meta">含《花之舞》《一生所爱》等免费图文原谱</div></div>
+              <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://space.bilibili.com/268460543', this)">📋 复制</button><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://space.bilibili.com/268460543">打开主页 ↗</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 3: CHORD WALL, 8 SYMBOLS & HAND GUIDE ==================== -->
+  <section id="panel-guide" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>✨ 8 大常见技巧符号速查（点击听示范）</span>
+        <span class="finger-legend">S滑弦 · H击弦 · P勾弦 · &lt;12&gt;泛音 · ⌇琶音 · ↓↑扫弦 · ×拍闷音</span>
+      </div>
+      <div class="tech-grid" id="techSymbolsGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🖐️ 15 个常用左手和弦按法墙（点击听音）</span>
+        <span class="finger-legend">1食 · 2中 · 3无名 · 4小 ｜ ○=空弦 ×=不弹</span>
+      </div>
+      <div class="chord-grid" id="allChordsWall"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✋ 右手 P-I-M-A 分工 & 真人基础手型课</div>
+      <div class="pima-grid">
+        <div class="pima-card"><div class="pima-letter">P</div><div class="pima-name">大拇指</div><div class="pima-desc">管 <strong>6 / 5 / 4 弦</strong>（低音）</div></div>
+        <div class="pima-card"><div class="pima-letter">I</div><div class="pima-name">食指</div><div class="pima-desc">管 <strong>3 弦</strong></div></div>
+        <div class="pima-card"><div class="pima-letter">M</div><div class="pima-name">中指</div><div class="pima-desc">管 <strong>2 弦</strong></div></div>
+        <div class="pima-card"><div class="pima-letter">A</div><div class="pima-name">无名指</div><div class="pima-desc">管 <strong>1 弦</strong>（高音旋律）</div></div>
+      </div>
+      <div class="video-list" style="margin-top:12px;">
+        <div class="video-link-card">
+          <div style="flex:1;min-width:220px;"><div class="vl-title">吉他右手拨弦正确手型与持琴姿势教学</div><div class="vl-meta">吉他大学霸 ｜ 113.6万播放 ｜ 6:16 ｜ BV1Yt4y1W7uq</div></div>
+          <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://www.bilibili.com/video/BV1Yt4y1W7uq', this)">📋 复制</button><a class="vl-app" href="bilibili://video/BV1Yt4y1W7uq">📱 App直开</a><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilibili.com/video/BV1Yt4y1W7uq">网页打开 ↗</a></div>
+        </div>
+        <div class="video-link-card">
+          <div style="flex:1;min-width:220px;"><div class="vl-title">保姆级左手按弦手型规范讲解（防折腕/按不紧）</div><div class="vl-meta">王大大的吉他 ｜ 4.3万播放 ｜ 15:14 ｜ BV15b4y1s7Wn</div></div>
+          <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://www.bilibili.com/video/BV15b4y1s7Wn', this)">📋 复制</button><a class="vl-app" href="bilibili://video/BV15b4y1s7Wn">📱 App直开</a><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilibili.com/video/BV15b4y1s7Wn">网页打开 ↗</a></div>
+        </div>
+        <div class="video-link-card">
+          <div style="flex:1;min-width:220px;"><div class="vl-title">指弹吉他入门系统技巧总课（系列合集）</div><div class="vl-meta">元子弹吉他 ｜ 323.7万播放 ｜ BV1hb411G7Pf</div></div>
+          <div class="vl-actions"><button type="button" class="vl-copy" onclick="copyUrl('https://www.bilibili.com/video/BV1hb411G7Pf', this)">📋 复制</button><a class="vl-app" href="bilibili://video/BV1hb411G7Pf">📱 App直开</a><a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.bilibili.com/video/BV1hb411G7Pf">网页打开 ↗</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="undoToast">
+  <span id="undoToastText">已删除</span>
+  <button type="button" id="undoToastBtn">撤销删除</button>
+</div>
+
+<div class="modal-backdrop" id="trashModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>🗑️ 已删除的曲目（随时可恢复）</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-sm btn-green" id="restoreAllBtn">全部恢复</button>
+        <button type="button" class="btn btn-sm" id="closeTrashBtn">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body" id="trashModalBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. KARPLUS-STRONG PHYSICAL-MODELING ACOUSTIC GUITAR ENGINE
+   ========================================================= */
+let audioCtx = null;
+let guitarToneMode = 'steel'; // 'steel' | 'nylon'
+let guitarBus = null;
+let guitarWarmLP = null;
+const stringBufferCache = new Map();
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function getGuitarBus() {
+  const ctx = getAudioCtx();
+  if (guitarBus) return guitarBus;
+
+  const input = ctx.createGain();
+  input.gain.value = 0.92;
+
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 74;
+
+  // Dreadnought acoustic guitar wooden body formants
+  const bodyAir = ctx.createBiquadFilter();
+  bodyAir.type = 'peaking';
+  bodyAir.frequency.value = 104; // Helmholtz air cavity resonance
+  bodyAir.Q.value = 2.4;
+  bodyAir.gain.value = 4.2;
+
+  const bodyWood = ctx.createBiquadFilter();
+  bodyWood.type = 'peaking';
+  bodyWood.frequency.value = 218; // Top-plate spruce wood resonance
+  bodyWood.Q.value = 2.1;
+  bodyWood.gain.value = 3.0;
+
+  const mudCut = ctx.createBiquadFilter();
+  mudCut.type = 'peaking';
+  mudCut.frequency.value = 380; // Remove boxy mud
+  mudCut.Q.value = 1.6;
+  mudCut.gain.value = -2.8;
+
+  const presence = ctx.createBiquadFilter();
+  presence.type = 'peaking';
+  presence.frequency.value = 2650; // Crisp plucked string definition
+  presence.Q.value = 1.1;
+  presence.gain.value = 2.8;
+
+  guitarWarmLP = ctx.createBiquadFilter();
+  guitarWarmLP.type = 'lowpass';
+  guitarWarmLP.frequency.value = guitarToneMode === 'nylon' ? 3500 : 6200;
+  guitarWarmLP.Q.value = 0.7;
+
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14;
+  comp.knee.value = 18;
+  comp.ratio.value = 3.2;
+  comp.attack.value = 0.004;
+  comp.release.value = 0.16;
+
+  // Subtle wooden-room early reflections (2 short stereo-feel taps)
+  const roomLP = ctx.createBiquadFilter();
+  roomLP.type = 'lowpass';
+  roomLP.frequency.value = 2300;
+  const d1 = ctx.createDelay(0.1); d1.delayTime.value = 0.015;
+  const g1 = ctx.createGain(); g1.gain.value = 0.12;
+  const d2 = ctx.createDelay(0.1); d2.delayTime.value = 0.029;
+  const g2 = ctx.createGain(); g2.gain.value = 0.07;
+
+  input.connect(hp);
+  hp.connect(bodyAir);
+  bodyAir.connect(bodyWood);
+  bodyWood.connect(mudCut);
+  mudCut.connect(presence);
+  presence.connect(guitarWarmLP);
+
+  guitarWarmLP.connect(comp);
+  guitarWarmLP.connect(roomLP);
+  roomLP.connect(d1); d1.connect(g1); g1.connect(comp);
+  roomLP.connect(d2); d2.connect(g2); g2.connect(comp);
+  comp.connect(ctx.destination);
+
+  guitarBus = input;
+  return guitarBus;
+}
+
+const TUNINGS = {
+  standard: [64, 59, 55, 50, 45, 40], // 1=E4 .. 6=E2
+  dropd:    [64, 59, 55, 50, 45, 38], // 1=E4 .. 6=D2
+  dadgad:   [62, 57, 55, 50, 45, 38]  // 1=D4 .. 6=D2
+};
+const TUNING_LABELS = {
+  standard: ['1(E)', '2(B)', '3(G)', '4(D)', '5(A)', '6(E)'],
+  dropd:    ['1(E)', '2(B)', '3(G)', '4(D)', '5(A)', '6(D)'],
+  dadgad:   ['1(D)', '2(A)', '3(G)', '4(D)', '5(A)', '6(D)']
+};
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function buildPluckedStringSamples(sampleRate, freq, durationSec, stringNum, toneMode = 'steel', isHarmonic = false) {
+  const totalSamples = Math.max(2048, Math.floor(sampleRate * durationSec));
+  const out = new Float32Array(totalSamples);
+  const period = sampleRate / freq;
+  const N = Math.max(8, Math.floor(period));
+  const frac = period - N;
+  const apC = (1 - frac) / (1 + frac);
+
+  // Deterministic PRNG for clean repeatable pluck spectrum
+  let seed = (Math.round(freq * 137) + stringNum * 9973 + (toneMode === 'nylon' ? 41 : 17)) >>> 0;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return (seed / 4294967296) * 2 - 1;
+  };
+
+  // Step 1: Pick/fingernail excitation burst
+  const raw = new Float32Array(N);
+  for (let i = 0; i < N; i++) raw[i] = rand();
+
+  // Pick-softness pre-filter (steel = crisper, nylon = rounder)
+  const pickSmooth = toneMode === 'nylon' ? 0.30 : (stringNum >= 4 ? 0.56 : 0.50);
+  for (let pass = 0; pass < 2; pass++) {
+    let lp = raw[N - 1];
+    for (let i = 0; i < N; i++) {
+      lp = pickSmooth * raw[i] + (1 - pickSmooth) * lp;
+      raw[i] = lp;
+    }
+  }
+
+  // Step 2: Pluck-position comb filter (models plucking near guitar soundhole!)
+  const ring = new Float32Array(N);
+  if (isHarmonic) {
+    // 12th-fret natural harmonic: glassy pure fundamental + gentle string air shimmer
+    for (let i = 0; i < N; i++) {
+      ring[i] = 0.68 * Math.sin((2 * Math.PI * i) / N) + 0.32 * raw[i];
+    }
+  } else {
+    const pluckPos = toneMode === 'nylon' ? 0.25 : 0.19;
+    const dPos = Math.max(2, Math.min(N - 2, Math.round(N * pluckPos)));
+    for (let i = 0; i < N; i++) {
+      ring[i] = raw[i] - 0.86 * raw[(i - dPos + N) % N];
+    }
+  }
+
+  // Remove DC offset from excitation
+  let mean = 0;
+  for (let i = 0; i < N; i++) mean += ring[i];
+  mean /= N;
+  for (let i = 0; i < N; i++) ring[i] -= mean;
+
+  // Step 3: Karplus-Strong physical waveguide loop with frequency-balanced sustain
+  const perSecAtten = isHarmonic
+    ? 0.36
+    : (toneMode === 'nylon'
+      ? (0.16 + (stringNum - 1) * 0.032)
+      : (0.21 + (stringNum - 1) * 0.036));
+  const decay = Math.min(0.9994, Math.pow(perSecAtten, 1 / Math.max(70, freq)));
+  const bright = isHarmonic ? 0.86 : (toneMode === 'nylon' ? 0.42 : (stringNum >= 4 ? 0.66 : 0.62));
+
+  let prev = 0, apState = 0;
+  let peak = 0.0001;
+  for (let i = 0; i < totalSamples; i++) {
+    const idx = i % N;
+    const cur = ring[idx];
+    out[i] = cur;
+    const absV = cur < 0 ? -cur : cur;
+    if (absV > peak) peak = absV;
+
+    const lp = decay * (bright * cur + (1 - bright) * prev);
+    prev = cur;
+    const apOut = apC * lp + apState;
+    apState = lp - apC * apOut;
+    ring[idx] = apOut;
+  }
+
+  // Normalize + tiny natural nail-pluck onset & smooth tail fade
+  const norm = 0.84 / peak;
+  const fadeIn = Math.min(Math.floor(sampleRate * 0.0018), totalSamples);
+  const fadeOut = Math.min(Math.floor(sampleRate * 0.05), totalSamples);
+  for (let i = 0; i < totalSamples; i++) {
+    let v = out[i] * norm;
+    if (i < fadeIn) v *= (i / fadeIn);
+    if (i > totalSamples - fadeOut) v *= ((totalSamples - i) / fadeOut);
+    out[i] = v;
+  }
+  return out;
+}
+
+function getPluckedBuffer(freq, stringNum, durationSec = 2.4, isHarmonic = false) {
+  const ctx = getAudioCtx();
+  const key = `${guitarToneMode}_${stringNum}_${Math.round(freq * 10)}_${isHarmonic ? 1 : 0}`;
+  if (stringBufferCache.has(key)) return stringBufferCache.get(key);
+  const samples = buildPluckedStringSamples(ctx.sampleRate, freq, durationSec, stringNum, guitarToneMode, isHarmonic);
+  const buf = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+  buf.getChannelData(0).set(samples);
+  if (stringBufferCache.size > 180) {
+    const firstKey = stringBufferCache.keys().next().value;
+    stringBufferCache.delete(firstKey);
+  }
+  stringBufferCache.set(key, buf);
+  return buf;
+}
+
+function playGuitarNote(stringNum, fret, tuningName = 'standard', velocity = 0.85, duration = 2.0, delaySec = 0) {
+  const ctx = getAudioCtx();
+  const bus = getGuitarBus();
+  const now = ctx.currentTime + delaySec;
+  const openMidi = (TUNINGS[tuningName] || TUNINGS.standard)[stringNum - 1];
+  const freq = midiToFreq(openMidi + fret);
+
+  const buf = getPluckedBuffer(freq, stringNum, Math.max(2.1, duration + 0.3), false);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+
+  const gain = ctx.createGain();
+  const peak = 0.56 * velocity;
+  gain.gain.setValueAtTime(peak, now);
+  gain.gain.setValueAtTime(peak, now + Math.max(0.25, duration * 0.72));
+  gain.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.45, duration + 0.25));
+
+  src.connect(gain);
+  gain.connect(bus);
+  src.start(now);
+  src.stop(now + Math.max(0.5, duration + 0.3));
+}
+
+function playHarmonicNote(stringNum, fret, tuningName = 'standard', velocity = 0.85, duration = 2.5, delaySec = 0) {
+  const ctx = getAudioCtx();
+  const bus = getGuitarBus();
+  const now = ctx.currentTime + delaySec;
+  const openMidi = (TUNINGS[tuningName] || TUNINGS.standard)[stringNum - 1];
+  const offset = fret === 7 ? 19 : (fret === 5 ? 24 : 12);
+  const freq = midiToFreq(openMidi + offset);
+
+  const buf = getPluckedBuffer(freq, stringNum, 2.6, true);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+
+  const gain = ctx.createGain();
+  const peak = 0.52 * velocity;
+  gain.gain.setValueAtTime(peak, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+  src.connect(gain);
+  gain.connect(bus);
+  src.start(now);
+  src.stop(now + duration + 0.05);
+}
+
+function playMutedPercussion(velocity = 0.85, delaySec = 0) {
+  const ctx = getAudioCtx();
+  const bus = getGuitarBus();
+  const now = ctx.currentTime + delaySec;
+  // Acoustic guitar wood-body thump + crisp palm-muted string chuck
+  const osc = ctx.createOscillator();
+  const og = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(112, now);
+  osc.frequency.exponentialRampToValueAtTime(52, now + 0.06);
+  og.gain.setValueAtTime(0.36 * velocity, now);
+  og.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+  osc.connect(og);
+  og.connect(bus);
+  osc.start(now);
+  osc.stop(now + 0.08);
+
+  const bufLen = Math.floor(ctx.sampleRate * 0.042);
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.24));
+  const noise = ctx.createBufferSource();
+  noise.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1650;
+  bp.Q.value = 1.2;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.32 * velocity, now);
+  noise.connect(bp);
+  bp.connect(ng);
+  ng.connect(bus);
+  noise.start(now);
+}
+
+function playSlideNote(stringNum, fromFret, toFret, tuningName = 'standard', durSec = 0.35, velocity = 0.88) {
+  const ctx = getAudioCtx();
+  const bus = getGuitarBus();
+  const now = ctx.currentTime;
+  const openMidi = (TUNINGS[tuningName] || TUNINGS.standard)[stringNum - 1];
+  const f1 = midiToFreq(openMidi + fromFret);
+  const f2 = midiToFreq(openMidi + toFret);
+
+  const buf = getPluckedBuffer(f1, stringNum, Math.max(1.8, durSec + 0.9), false);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.setValueAtTime(1.0, now);
+  src.playbackRate.setValueAtTime(1.0, now + Math.max(0.04, durSec * 0.35));
+  src.playbackRate.exponentialRampToValueAtTime(f2 / f1, now + Math.max(0.08, durSec * 0.94));
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.56 * velocity, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + durSec + 0.8);
+
+  src.connect(gain);
+  gain.connect(bus);
+  src.start(now);
+  src.stop(now + durSec + 0.85);
+}
+
+
+
+
+
+
+function playMetronomeClick(isAccent = false) {
+  const ctx = getAudioCtx();
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(isAccent ? 1280 : 880, now);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(isAccent ? 0.25 : 0.13, now + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.06);
+}
+
+
+
+
+
+
+
+
+
+function playStepAudio(st, nextSt, prevSt, tuningName, stepMs) {
+  const dur = Math.max(1.1, st.d * 0.95);
+  const vScale = typeof st.vol === 'number' ? st.vol : 1.0;
+  if (st.fx === 'mute') {
+    playMutedPercussion(0.92 * vScale);
+    return;
+  }
+  if (st.fx === 'harm') {
+    st.n.forEach(note => playHarmonicNote(note[0], note[1], tuningName, 0.9 * vScale, 2.2));
+    return;
+  }
+  if (st.fx === 'arp' || st.fx === 'strumD' || st.fx === 'strumU') {
+    const sorted = [...st.n].sort((a, b) => st.fx === 'strumU' ? (a[0] - b[0]) : (b[0] - a[0]));
+    const gap = st.fx === 'arp' ? 0.042 : 0.017;
+    sorted.forEach((note, idx) => {
+      playGuitarNote(note[0], note[1], tuningName, (note[2] ? 0.8 : 0.88) * vScale, Math.max(1.5, dur), idx * gap);
+    });
+    return;
+  }
+  const isLegatoTarget = prevSt && (prevSt.link === 'H' || prevSt.link === 'P' || prevSt.link === 'S');
+  if (st.link === 'S' && nextSt) {
+    const mel1 = st.n.find(x => !x[2]) || st.n[0];
+    const mel2 = nextSt.n.find(x => !x[2]) || nextSt.n[0];
+    st.n.forEach(note => {
+      if (note === mel1 && mel1[0] === mel2[0] && mel1[1] !== mel2[1]) {
+        playSlideNote(mel1[0], mel1[1], mel2[1], tuningName, Math.max(0.16, stepMs / 1000), 0.9 * vScale);
+      } else {
+        playGuitarNote(note[0], note[1], tuningName, (note[2] ? 0.78 : 0.9) * vScale, dur);
+      }
+    });
+    return;
+  }
+  st.n.forEach(note => {
+    const baseV = (!note[2] && isLegatoTarget) ? 0.68 : (note[2] ? 0.80 : 0.92);
+    playGuitarNote(note[0], note[1], tuningName, baseV * vScale, dur);
+  });
+}
+
+/* =========================================================
+   2. LEFT-HAND CHORD DIAGRAM DATABASE (14 ESSENTIAL CHORDS)
+   frets: [6th, 5th, 4th, 3rd, 2nd, 1st] (-1 = X mute, 0 = O open)
+   fingers: [6th..1st] (1=食指, 2=中指, 3=无名指, 4=小指)
+   ========================================================= */
+const CHORD_DB = {
+  'C':      { name:'C 和弦', frets:[-1, 3, 2, 0, 1, 0], fingers:[0, 3, 2, 0, 1, 0], tip:'食指2弦1品、中指4弦2品、无名指5弦3品（6弦不弹）' },
+  'G':      { name:'G 和弦', frets:[ 3, 2, 0, 0, 0, 3], fingers:[2, 1, 0, 0, 0, 3], tip:'中指6弦3品、食指5弦2品、无名指1弦3品（其余空弦）' },
+  'Am':     { name:'Am 和弦', frets:[-1, 0, 2, 2, 1, 0], fingers:[0, 0, 2, 3, 1, 0], tip:'食指2弦1品、中指4弦2品、无名指3弦2品（6弦不弹）' },
+  'Em':     { name:'Em 和弦', frets:[ 0, 2, 2, 0, 0, 0], fingers:[0, 2, 3, 0, 0, 0], tip:'最简单！中指5弦2品、无名指4弦2品，其余全空弦' },
+  'Fmaj7':  { name:'Fmaj7（免横按F）', frets:[-1, -1, 3, 2, 1, 0], fingers:[0, 0, 3, 2, 1, 0], tip:'新手救星！食指2弦1品、中指3弦2品、无名指4弦3品斜梯排' },
+  'F':      { name:'F（小横按简化版）', frets:[-1, -1, 3, 2, 1, 1], fingers:[0, 0, 3, 2, 1, 1], tip:'食指放平压住1、2弦1品，中指3弦2品、无名指4弦3品' },
+  'D':      { name:'D 和弦', frets:[-1, -1, 0, 2, 3, 2], fingers:[0, 0, 0, 1, 3, 2], tip:'倒三角！食指3弦2品、中指1弦2品、无名指2弦3品' },
+  'Dm':     { name:'Dm 和弦', frets:[-1, -1, 0, 2, 3, 1], fingers:[0, 0, 0, 2, 3, 1], tip:'食指1弦1品、中指3弦2品、无名指2弦3品（5/6弦不弹）' },
+  'E':      { name:'E 和弦', frets:[ 0, 2, 2, 1, 0, 0], fingers:[0, 2, 3, 1, 0, 0], tip:'像Am整体上移一根弦：食指3弦1品、中指5弦2品、无名指4弦2品' },
+  'B7':     { name:'B7 和弦', frets:[-1, 2, 1, 2, 0, 2], fingers:[0, 2, 1, 3, 0, 4], tip:'食指4弦1品、中指5弦2品、无名指3弦2品、小指1弦2品' },
+  'Em7':    { name:'Em7（晴天锚定）', frets:[ 0, 2, 2, 0, 3, 0], fingers:[0, 1, 2, 0, 3, 0], tip:'食指5弦2品、中指4弦2品，无名指稳稳留在2弦3品' },
+  'Cadd9':  { name:'Cadd9（晴天）', frets:[-1, 3, 2, 0, 3, 0], fingers:[0, 2, 1, 0, 3, 0], tip:'无名指不动留2弦3品，中指5弦3品、食指4弦2品' },
+  'G/B':    { name:'G/B（下行低音）', frets:[-1, 2, 0, 0, 3, 0], fingers:[0, 1, 0, 0, 3, 0], tip:'食指5弦2品、无名指2弦3品，其余空弦（6弦不弹）' },
+  'A7':     { name:'A7 和弦', frets:[-1, 0, 2, 0, 2, 0], fingers:[0, 0, 2, 0, 3, 0], tip:'中指4弦2品、无名指2弦2品，其余全空弦（6弦不弹）' },
+  'G7':     { name:'G7（属七和弦）', frets:[ 3, 2, 0, 0, 0, 1], fingers:[3, 2, 0, 0, 0, 1], tip:'食指1弦1品、中指5弦2品、无名指6弦3品，古典圆舞曲最常用' }
+};
+
+function buildChordSvg(ch) {
+  // 6 vertical strings (left=6th string, right=1st string), 4 frets
+  const w = 122, h = 104;
+  const x0 = 18, dx = 17, y0 = 20, dy = 19;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" width="118" height="100" aria-label="${ch.name}">`;
+  // Nut (thick top bar)
+  svg += `<line x1="${x0}" y1="${y0}" x2="${x0 + dx*5}" y2="${y0}" stroke="#2C221E" stroke-width="3.5"/>`;
+  // Horizontal frets (1..4)
+  for (let f = 1; f <= 4; f++) {
+    const y = y0 + f * dy;
+    svg += `<line x1="${x0}" y1="${y}" x2="${x0 + dx*5}" y2="${y}" stroke="#C5B8A8" stroke-width="1.2"/>`;
+    svg += `<text x="6" y="${y - 5}" font-size="9" fill="#8C7A6B" font-family="sans-serif">${f}</text>`;
+  }
+  // Vertical strings (6 -> 1)
+  for (let i = 0; i < 6; i++) {
+    const x = x0 + i * dx;
+    const sw = i < 3 ? 1.6 : 1.1;
+    svg += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + 4*dy}" stroke="#6E5D53" stroke-width="${sw}"/>`;
+    const fret = ch.frets[i];
+    const finger = ch.fingers[i];
+    if (fret === -1) {
+      svg += `<text x="${x}" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#B84A39">×</text>`;
+    } else if (fret === 0) {
+      svg += `<circle cx="${x}" cy="10" r="4" fill="none" stroke="#3D7A5A" stroke-width="1.6"/>`;
+    } else if (fret >= 1 && fret <= 4) {
+      const cy = y0 + (fret - 0.5) * dy;
+      svg += `<circle cx="${x}" cy="${cy}" r="7.2" fill="#B86B35"/>`;
+      svg += `<text x="${x}" y="${cy + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">${finger || ''}</text>`;
+    }
+  }
+  svg += `<text x="${x0}" y="${h - 2}" text-anchor="middle" font-size="8.5" fill="#8C7A6B">6弦</text>`;
+  svg += `<text x="${x0 + dx*5}" y="${h - 2}" text-anchor="middle" font-size="8.5" fill="#8C7A6B">1弦</text>`;
+  svg += `</svg>`;
+  return svg;
+}
+
+function strumChord(chordKey) {
+  const ch = CHORD_DB[chordKey];
+  if (!ch) return;
+  let delay = 0;
+  for (let i = 0; i < 6; i++) {
+    const fret = ch.frets[i];
+    if (fret >= 0) {
+      const stringNum = 6 - i; // i=0 -> 6th string
+      playGuitarNote(stringNum, fret, 'standard', 0.72, 1.8, delay);
+      delay += 0.045;
+    }
+  }
+}
+
+function renderChordCards(containerEl, chordKeys, headingText) {
+  const valid = (chordKeys || []).filter(k => CHORD_DB[k]);
+  if (valid.length === 0) {
+    containerEl.innerHTML = '';
+    return;
+  }
+  let html = `<div class="chord-section">
+    <div class="chord-section-head">
+      <span>🖐️ ${headingText}（点击任意图可听和弦音）</span>
+      <span class="finger-legend">圆点数字 = 左手手指（1食 · 2中 · 3无名 · 4小）｜ ○=空弦 ×=不弹</span>
+    </div>
+    <div class="chord-grid">`;
+  valid.forEach(k => {
+    const ch = CHORD_DB[k];
+    html += `<div class="chord-card" data-chord="${k}">
+      <div class="ch-name">${ch.name}</div>
+      ${buildChordSvg(ch)}
+      <div class="ch-tip">${ch.tip}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  containerEl.innerHTML = html;
+  containerEl.querySelectorAll('.chord-card').forEach(el => {
+    el.addEventListener('click', () => strumChord(el.dataset.chord));
+  });
+}
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================================
+   2. 12 FUNDAMENTAL DRILL TABS & 4-DURATION PLANS
+   ========================================================= */
+const DRILL_TABS = {"scale":{"bpm":72,"chords":[],"measures":[{"sec":"C 大调 0–3 品上下行（食指I / 中指M 严格交替）","steps":[{"n":[[5,3,0]],"d":1,"rh":"I","c":"Do"},{"n":[[4,0,0]],"d":1,"rh":"M","c":"Re"},{"n":[[4,2,0]],"d":1,"rh":"I","c":"Mi"},{"n":[[4,3,0]],"d":1,"rh":"M","c":"Fa"}]},{"steps":[{"n":[[3,0,0]],"d":1,"rh":"I","c":"Sol"},{"n":[[3,2,0]],"d":1,"rh":"M","c":"La"},{"n":[[2,0,0]],"d":1,"rh":"I","c":"Si"},{"n":[[2,1,0]],"d":1,"rh":"M","c":"Do"}]},{"steps":[{"n":[[2,1,0]],"d":1,"rh":"I","c":"Do"},{"n":[[2,0,0]],"d":1,"rh":"M","c":"Si"},{"n":[[3,2,0]],"d":1,"rh":"I","c":"La"},{"n":[[3,0,0]],"d":1,"rh":"M","c":"Sol"}]},{"steps":[{"n":[[4,3,0]],"d":1,"rh":"I","c":"Fa"},{"n":[[4,2,0]],"d":1,"rh":"M","c":"Mi"},{"n":[[4,0,0]],"d":1,"rh":"I","c":"Re"},{"n":[[5,3,0]],"d":1,"rh":"M","c":"Do"}]}]},"spider":{"bpm":68,"chords":[],"measures":[{"sec":"5–8 品爬格子（左手 1-2-3-4 依次保留不松手，爬到 1 弦再倒回）","steps":[{"n":[[6,5,1]],"d":1,"rh":"I"},{"n":[[6,6,1]],"d":1,"rh":"M"},{"n":[[6,7,1]],"d":1,"rh":"I"},{"n":[[6,8,1]],"d":1,"rh":"M"}]},{"steps":[{"n":[[5,5,1]],"d":1,"rh":"I"},{"n":[[5,6,1]],"d":1,"rh":"M"},{"n":[[5,7,1]],"d":1,"rh":"I"},{"n":[[5,8,1]],"d":1,"rh":"M"}]},{"steps":[{"n":[[4,5,1]],"d":1,"rh":"I"},{"n":[[4,6,1]],"d":1,"rh":"M"},{"n":[[4,7,1]],"d":1,"rh":"I"},{"n":[[4,8,1]],"d":1,"rh":"M"}]},{"steps":[{"n":[[3,5,0]],"d":1,"rh":"I"},{"n":[[3,6,0]],"d":1,"rh":"M"},{"n":[[3,7,0]],"d":1,"rh":"I"},{"n":[[3,8,0]],"d":1,"rh":"M"}]},{"steps":[{"n":[[2,5,0]],"d":1,"rh":"I"},{"n":[[2,6,0]],"d":1,"rh":"M"},{"n":[[2,7,0]],"d":1,"rh":"I"},{"n":[[2,8,0]],"d":1,"rh":"M"}]},{"steps":[{"n":[[1,5,0]],"d":1,"rh":"I"},{"n":[[1,6,0]],"d":1,"rh":"M"},{"n":[[1,7,0]],"d":1,"rh":"I"},{"n":[[1,8,0]],"d":1,"rh":"M"}]},{"steps":[{"n":[[1,8,0]],"d":1,"rh":"I"},{"n":[[1,7,0]],"d":1,"rh":"M"},{"n":[[1,6,0]],"d":1,"rh":"I"},{"n":[[1,5,0]],"d":1,"rh":"M"}]},{"steps":[{"n":[[2,8,0]],"d":1,"rh":"I"},{"n":[[2,7,0]],"d":1,"rh":"M"},{"n":[[2,6,0]],"d":1,"rh":"I"},{"n":[[2,5,0]],"d":1,"rh":"M"}]}]},"spiderStretch":{"bpm":66,"chords":[],"measures":[{"sec":"跨品扩指（食指 3 品 → 中指跨格 5 品 → 无名指 6 品 → 小指 7 品）","steps":[{"n":[[4,3,1]],"d":1,"rh":"I"},{"n":[[4,5,1]],"d":1,"rh":"M"},{"n":[[4,6,1]],"d":1,"rh":"I"},{"n":[[4,7,1]],"d":1,"rh":"M"}]},{"steps":[{"n":[[3,3,0]],"d":1,"rh":"I"},{"n":[[3,5,0]],"d":1,"rh":"M"},{"n":[[3,6,0]],"d":1,"rh":"I"},{"n":[[3,7,0]],"d":1,"rh":"M"}]},{"steps":[{"n":[[2,3,0]],"d":1,"rh":"I"},{"n":[[2,5,0]],"d":1,"rh":"M"},{"n":[[2,6,0]],"d":1,"rh":"I"},{"n":[[2,7,0]],"d":1,"rh":"M"}]},{"steps":[{"n":[[1,3,0]],"d":1,"rh":"I"},{"n":[[1,5,0]],"d":1,"rh":"M"},{"n":[[1,6,0]],"d":1,"rh":"I"},{"n":[[1,7,0]],"d":1,"rh":"M"}]}]},"pima":{"bpm":72,"chords":[],"measures":[{"sec":"纯空弦右手 P-I-M-A 黄金分解（左手不按，6→5→4→5 弦根音循环）","steps":[{"n":[[6,0,1]],"d":0.5,"rh":"P","c":"6弦根"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[3,0,0]],"d":0.5,"rh":"I"}]},{"steps":[{"n":[[5,0,1]],"d":0.5,"rh":"P","c":"5弦根"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[3,0,0]],"d":0.5,"rh":"I"}]},{"steps":[{"n":[[4,0,1]],"d":0.5,"rh":"P","c":"4弦根"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[3,0,0]],"d":0.5,"rh":"I"}]},{"steps":[{"n":[[5,0,1]],"d":0.5,"rh":"P","c":"5弦收"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[3,0,0]],"d":0.5,"rh":"I"}]}]},"pimaAccent":{"bpm":74,"chords":["Em"],"measures":[{"sec":"突出 1 弦高音旋律（标「重」的拍加重拨响，其余伴奏轻弹）","steps":[{"n":[[6,0,1]],"d":0.5,"rh":"P","c":"Em","vol":0.82},{"n":[[3,0,0]],"d":0.5,"rh":"I轻","vol":0.45},{"n":[[2,0,0]],"d":0.5,"rh":"M轻","vol":0.5},{"n":[[1,0,0]],"d":0.5,"rh":"A重!","vol":1},{"n":[[2,0,0]],"d":0.5,"rh":"M轻","vol":0.48},{"n":[[3,0,0]],"d":0.5,"rh":"I轻","vol":0.44},{"n":[[1,0,0]],"d":0.5,"rh":"A重!","vol":1},{"n":[[2,0,0]],"d":0.5,"rh":"M轻","vol":0.48}]},{"steps":[{"n":[[5,2,1]],"d":0.5,"rh":"P","vol":0.82},{"n":[[3,0,0]],"d":0.5,"rh":"I轻","vol":0.45},{"n":[[2,0,0]],"d":0.5,"rh":"M轻","vol":0.5},{"n":[[1,0,0]],"d":0.5,"rh":"A重!","vol":1},{"n":[[2,0,0]],"d":0.5,"rh":"M轻","vol":0.48},{"n":[[3,0,0]],"d":0.5,"rh":"I轻","vol":0.44},{"n":[[1,0,0]],"d":0.5,"rh":"A重!","vol":1},{"n":[[3,0,0]],"d":0.5,"rh":"I轻","vol":0.44}]}]},"pinch":{"bpm":66,"chords":["C","Am","Fmaj7","G"],"measures":[{"sec":"C - Am - Fmaj7 - G 双声部「同时捏响（P+A / P+M）」","steps":[{"n":[[5,3,1],[1,0,0]],"d":1,"rh":"P+A","c":"C"},{"n":[[2,1,0]],"d":1,"rh":"M"},{"n":[[5,3,1],[2,1,0]],"d":1,"rh":"P+M"},{"n":[[3,0,0]],"d":1,"rh":"I"}]},{"steps":[{"n":[[5,0,1],[1,0,0]],"d":1,"rh":"P+A","c":"Am"},{"n":[[2,1,0]],"d":1,"rh":"M"},{"n":[[5,0,1],[2,1,0]],"d":1,"rh":"P+M"},{"n":[[3,2,0]],"d":1,"rh":"I"}]},{"steps":[{"n":[[4,3,1],[1,0,0]],"d":1,"rh":"P+A","c":"Fmaj7"},{"n":[[2,1,0]],"d":1,"rh":"M"},{"n":[[4,3,1],[2,1,0]],"d":1,"rh":"P+M"},{"n":[[3,2,0]],"d":1,"rh":"I"}]},{"steps":[{"n":[[6,3,1],[1,3,0]],"d":1,"rh":"P+A","c":"G"},{"n":[[2,0,0]],"d":1,"rh":"M"},{"n":[[6,3,1],[2,0,0]],"d":1,"rh":"P+M"},{"n":[[3,0,0]],"d":1,"rh":"I"}]}]},"chordSwitch":{"bpm":72,"chords":["C","Fmaj7","G","D","Em7","Cadd9"],"measures":[{"sec":"3 组高频和弦切换（第 1 拍下扫验音，后 3 拍分解过渡）","steps":[{"n":[[5,3,1],[4,2,0],[3,0,0],[2,1,0],[1,0,0]],"d":1,"rh":"↓","c":"C","fx":"strumD"},{"n":[[3,0,0]],"d":1,"rh":"I"},{"n":[[2,1,0]],"d":1,"rh":"M"},{"n":[[1,0,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[4,3,1],[3,2,0],[2,1,0],[1,0,0]],"d":1,"rh":"↓","c":"Fmaj7","fx":"strumD"},{"n":[[3,2,0]],"d":1,"rh":"I"},{"n":[[2,1,0]],"d":1,"rh":"M"},{"n":[[1,0,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[6,3,1],[5,2,0],[4,0,0],[3,0,0],[2,0,0],[1,3,0]],"d":1,"rh":"↓","c":"G","fx":"strumD"},{"n":[[3,0,0]],"d":1,"rh":"I"},{"n":[[2,0,0]],"d":1,"rh":"M"},{"n":[[1,3,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[4,0,1],[3,2,0],[2,3,0],[1,2,0]],"d":1,"rh":"↓","c":"D","fx":"strumD"},{"n":[[3,2,0]],"d":1,"rh":"I"},{"n":[[2,3,0]],"d":1,"rh":"M"},{"n":[[1,2,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[6,0,1],[5,2,0],[4,2,0],[3,0,0],[2,3,0],[1,0,0]],"d":1,"rh":"↓","c":"Em7","fx":"strumD"},{"n":[[3,0,0]],"d":1,"rh":"I"},{"n":[[2,3,0]],"d":1,"rh":"M"},{"n":[[1,0,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[5,3,1],[4,2,0],[3,0,0],[2,3,0],[1,0,0]],"d":1,"rh":"↓","c":"Cadd9","fx":"strumD"},{"n":[[3,0,0]],"d":1,"rh":"I"},{"n":[[2,3,0]],"d":1,"rh":"M"},{"n":[[1,0,0]],"d":1,"rh":"A"}]}]},"hardChords":{"bpm":66,"chords":["C","G/B","Am","F","B7"],"measures":[{"sec":"低音下行（C → G/B → Am）+ 小横按 F / B7 逐弦检验","steps":[{"n":[[5,3,1]],"d":1,"rh":"P","c":"C"},{"n":[[3,0,0]],"d":1,"rh":"I"},{"n":[[2,1,0]],"d":1,"rh":"M"},{"n":[[1,0,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[5,2,1]],"d":1,"rh":"P","c":"G/B"},{"n":[[3,0,0]],"d":1,"rh":"I"},{"n":[[2,3,0]],"d":1,"rh":"M"},{"n":[[1,0,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[5,0,1]],"d":1,"rh":"P","c":"Am"},{"n":[[3,2,0]],"d":1,"rh":"I"},{"n":[[2,1,0]],"d":1,"rh":"M"},{"n":[[1,0,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[4,3,1]],"d":1,"rh":"P","c":"F"},{"n":[[3,2,0]],"d":1,"rh":"I"},{"n":[[2,1,0]],"d":1,"rh":"M"},{"n":[[1,1,0]],"d":1,"rh":"A"}]},{"steps":[{"n":[[5,2,1]],"d":1,"rh":"P","c":"B7"},{"n":[[4,1,0]],"d":1,"rh":"I"},{"n":[[3,2,0]],"d":1,"rh":"M"},{"n":[[1,2,0]],"d":1,"rh":"A"}]}]},"techCombo":{"bpm":65,"chords":["G","Em"],"measures":[{"sec":"M1 滑弦S ｜ M2 击弦H+勾弦P ｜ M3 泛音<12> ｜ M4 琶音⌇+拍弦×","steps":[{"n":[[6,3,1],[1,3,0]],"d":1,"rh":"P+A","c":"G","link":"S"},{"n":[[1,5,0]],"d":1,"rh":"滑"},{"n":[[1,5,0]],"d":1,"rh":"A","link":"S"},{"n":[[1,3,0]],"d":1,"rh":"滑回"}]},{"steps":[{"n":[[3,0,0]],"d":0.5,"rh":"I","link":"H"},{"n":[[3,2,0]],"d":0.5,"rh":"击"},{"n":[[2,0,0]],"d":1,"rh":"M"},{"n":[[1,3,0]],"d":0.5,"rh":"A","link":"P"},{"n":[[1,0,0]],"d":0.5,"rh":"勾"},{"n":[[2,0,0]],"d":1,"rh":"M"}]},{"steps":[{"n":[[3,12,0]],"d":1,"rh":"I","fx":"harm"},{"n":[[2,12,0]],"d":1,"rh":"M","fx":"harm"},{"n":[[1,12,0]],"d":2,"rh":"A","fx":"harm"}]},{"steps":[{"n":[[6,0,1],[3,0,0],[2,0,0],[1,0,0]],"d":1,"rh":"⌇","c":"Em","fx":"arp"},{"n":[[6,0,0],[4,0,0]],"d":1,"rh":"拍×","fx":"mute"},{"n":[[6,0,1],[2,0,0],[1,0,0]],"d":1,"rh":"P+MA"},{"n":[[6,0,0],[4,0,0]],"d":1,"rh":"拍×","fx":"mute"}]}]},"travis":{"bpm":74,"chords":["C","Am","G"],"measures":[{"sec":"大拇指交替低音（绿点低音 5-4 / 6-4 弦稳如钟表）","steps":[{"n":[[5,3,1],[2,1,0]],"d":1,"rh":"P+M","c":"C"},{"n":[[4,2,1]],"d":0.5,"rh":"P"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[5,3,1]],"d":0.5,"rh":"P"},{"n":[[2,1,0]],"d":0.5,"rh":"M"},{"n":[[4,2,1]],"d":0.5,"rh":"P"},{"n":[[3,0,0]],"d":0.5,"rh":"I"}]},{"steps":[{"n":[[5,0,1],[2,1,0]],"d":1,"rh":"P+M","c":"Am"},{"n":[[4,2,1]],"d":0.5,"rh":"P"},{"n":[[3,2,0]],"d":0.5,"rh":"I"},{"n":[[5,0,1]],"d":0.5,"rh":"P"},{"n":[[2,1,0]],"d":0.5,"rh":"M"},{"n":[[4,2,1]],"d":0.5,"rh":"P"},{"n":[[3,2,0]],"d":0.5,"rh":"I"}]},{"steps":[{"n":[[6,3,1],[1,3,0]],"d":1,"rh":"P+A","c":"G"},{"n":[[4,0,1]],"d":0.5,"rh":"P"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[6,3,1]],"d":0.5,"rh":"P"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[4,0,1]],"d":0.5,"rh":"P"},{"n":[[3,0,0]],"d":0.5,"rh":"I"}]},{"steps":[{"n":[[5,3,1],[3,0,0],[2,1,0],[1,0,0]],"d":4,"rh":"⌇收","c":"C","fx":"arp"}]}]},"dynamics":{"bpm":76,"chords":["Am"],"measures":[{"sec":"Am 强弱呼吸：极轻(p) → 渐强(mf) → 洪亮(f) → 渐弱收轻(p)","steps":[{"n":[[5,0,1]],"d":0.5,"rh":"P轻","c":"Am","vol":0.36},{"n":[[3,2,0]],"d":0.5,"rh":"I","vol":0.34},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.36},{"n":[[1,0,0]],"d":0.5,"rh":"A","vol":0.4},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.44},{"n":[[3,2,0]],"d":0.5,"rh":"I","vol":0.46},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.5},{"n":[[3,2,0]],"d":0.5,"rh":"I","vol":0.52}]},{"steps":[{"n":[[5,0,1]],"d":0.5,"rh":"P渐强","vol":0.65},{"n":[[3,2,0]],"d":0.5,"rh":"I","vol":0.68},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.74},{"n":[[1,0,0]],"d":0.5,"rh":"A","vol":0.82},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.86},{"n":[[3,2,0]],"d":0.5,"rh":"I","vol":0.9},{"n":[[1,0,0]],"d":0.5,"rh":"A强!","vol":1},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.92}]},{"steps":[{"n":[[5,0,1]],"d":0.5,"rh":"P渐弱","vol":0.78},{"n":[[3,2,0]],"d":0.5,"rh":"I","vol":0.7},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.62},{"n":[[1,0,0]],"d":0.5,"rh":"A","vol":0.55},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.48},{"n":[[3,2,0]],"d":0.5,"rh":"I","vol":0.42},{"n":[[2,1,0]],"d":0.5,"rh":"M","vol":0.38},{"n":[[3,2,0]],"d":0.5,"rh":"I轻","vol":0.34}]}]},"canonProg":{"bpm":74,"chords":["C","G","Am","Em","Fmaj7"],"measures":[{"sec":"卡农万能 8 和弦走向（C → G → Am → Em → Fmaj7 → C → Fmaj7 → G）","steps":[{"n":[[5,3,1]],"d":0.5,"rh":"P","c":"C"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,1,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"},{"n":[[6,3,1]],"d":0.5,"rh":"P","c":"G"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[1,3,0]],"d":0.5,"rh":"A"}]},{"steps":[{"n":[[5,0,1]],"d":0.5,"rh":"P","c":"Am"},{"n":[[3,2,0]],"d":0.5,"rh":"I"},{"n":[[2,1,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"},{"n":[[6,0,1]],"d":0.5,"rh":"P","c":"Em"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,0,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"}]},{"steps":[{"n":[[4,3,1]],"d":0.5,"rh":"P","c":"Fmaj7"},{"n":[[3,2,0]],"d":0.5,"rh":"I"},{"n":[[2,1,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"},{"n":[[5,3,1]],"d":0.5,"rh":"P","c":"C"},{"n":[[3,0,0]],"d":0.5,"rh":"I"},{"n":[[2,1,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"}]},{"steps":[{"n":[[4,3,1]],"d":0.5,"rh":"P","c":"Fmaj7"},{"n":[[3,2,0]],"d":0.5,"rh":"I"},{"n":[[2,1,0]],"d":0.5,"rh":"M"},{"n":[[1,0,0]],"d":0.5,"rh":"A"},{"n":[[6,3,1],[3,0,0],[2,0,0],[1,3,0]],"d":2,"rh":"⌇","c":"G","fx":"arp"}]}]}};
+const TRAINING_PLANS = {"30":{"id":"30","timeLabel":"30 分钟","name":"日常保底版","hint":"工作日忙，保手感不断档","steps":[{"id":"p30_1","mins":4,"bpm":72,"phase":"① 热身","title":"调音 + C 大调单音热身","cue":"左手 1/2/3 指对 1/2/3 品，右手食指(I)中指(M)交替","drillId":"scale"},{"id":"p30_2","mins":5,"bpm":72,"phase":"② 右手","title":"空弦 P-I-M-A 黄金分解","cue":"左手不用按，大拇指轮换 6→5→4→5 弦","drillId":"pima"},{"id":"p30_3","mins":6,"bpm":66,"phase":"③ 双手","title":"四大和弦「同时捏响」","cue":"照上方迷你和弦图按，第 1/3 拍大拇指与高音同时捏响","drillId":"pinch"},{"id":"p30_4","mins":15,"bpm":60,"phase":"④ 啃歌单","title":"主曲 4 小节慢速死磕","cue":"去歌单挑 1 首，0.75x 跟视频只啃 4 小节，连对 5 遍收工","goPlaylist":true}]},"60":{"id":"60","timeLabel":"1 小时","name":"标准进阶版","hint":"主力日常节奏，稳步涨功力","steps":[{"id":"p60_1","mins":8,"bpm":68,"phase":"① 热身","title":"5–8 品左手爬格子","cue":"1-2-3-4 依次按住不松手，空闲小指贴弦不乱翘","drillId":"spider"},{"id":"p60_2","mins":8,"bpm":74,"phase":"② 右手","title":"突出主旋律分解（Em）","cue":"1 弦无名指(A)刻意拨响，2/3 弦伴奏轻轻带过","drillId":"pimaAccent"},{"id":"p60_3","mins":10,"bpm":72,"phase":"③ 和弦","title":"6 大常用和弦无卡顿切换","cue":"第 1 拍下扫验音无杂音，每小节准时换手型","drillId":"chordSwitch"},{"id":"p60_4","mins":10,"bpm":65,"phase":"④ 技巧","title":"滑 / 击 / 勾 / 泛音 / 琶音 / 拍弦轮训","cue":"每天重点挑 1 小节反复练干净（S滑 H击 P勾 <12>泛音 ⌇琶音 ×拍）","drillId":"techCombo"},{"id":"p60_5","mins":18,"bpm":64,"phase":"⑤ 啃歌单","title":"主曲新段切片精练（4–8 小节）","cue":"0.75x 熟 → 0.9x → 原速，单抽最卡的换弦点重复 20 遍","goPlaylist":true},{"id":"p60_6","mins":6,"bpm":75,"phase":"⑥ 录像","title":"串联旧段 + 手机录 30 秒回看","cue":"斜前方拍双手连弹 2 遍，立刻回放抓折腕、抢拍或杂音"}]},"90":{"id":"90","timeLabel":"1.5 小时","name":"强化突破版","hint":"空闲日攻克难点曲与独立低音","steps":[{"id":"p90_1","mins":10,"bpm":66,"phase":"① 扩指","title":"跨品扩指爬格子热身","cue":"食指 3 品 → 中指跨格 5 品 → 6 → 7 品，手紧换高把位","drillId":"spiderStretch"},{"id":"p90_2","mins":12,"bpm":74,"phase":"② 低音","title":"大拇指交替低音（Travis Picking）","cue":"绿点低音 5-4 / 6-4 弦稳如节拍器，高音穿插在拍缝里","drillId":"travis"},{"id":"p90_3","mins":10,"bpm":66,"phase":"③ 难点","title":"低音下行 + 小横按 F / B7 突破","cue":"F 小横按食指微侧压 1/2 弦，逐弦慢拨检验无哑音","drillId":"hardChords"},{"id":"p90_4","mins":12,"bpm":65,"phase":"④ 技巧","title":"滑 / 击 / 勾 / 泛音 / 拍弦合节拍","cue":"全程开节拍器，确保每个技巧稳稳落在拍点上","drillId":"techCombo"},{"id":"p90_5","mins":5,"bpm":60,"phase":"🧘 休息","isRest":true,"title":"强制护手拉伸休息（5 分钟）","cue":"放下琴甩手腕、温和拉伸手指，戴耳机听 1 遍原曲演示"},{"id":"p90_6","mins":30,"bpm":65,"phase":"⑤ 双段","title":"主曲两段攻坚 + 消接缝卡顿","cue":"20 分钟啃 8–12 小节 + 10 分钟专练旧段尾→新段首衔接","goPlaylist":true},{"id":"p90_7","mins":11,"bpm":75,"phase":"⑥ 复盘","title":"串联录像 + 标记明天起点","cue":"连录 2 遍圈出 1 个最卡小节，顺手去歌单收藏下首目标","goPlaylist":true}]},"120":{"id":"120","timeLabel":"2 小时","name":"周末沉浸版","hint":"充裕时间系统打磨完整作品","steps":[{"id":"p120_1","mins":12,"bpm":72,"phase":"① 热身","title":"调音 + 爬格子与 C 调单音热身","cue":"先做 5 分钟爬格子，再跟下方音阶谱提速到 85 BPM","drillId":"scale"},{"id":"p120_2","mins":15,"bpm":76,"phase":"② 强弱","title":"Am 强弱动态呼吸控制","cue":"听示范感受：第 1 小节极轻 → 第 2 小节渐强 → 第 3 小节收轻","drillId":"dynamics"},{"id":"p120_3","mins":12,"bpm":74,"phase":"③ 走向","title":"卡农万能 8 和弦走向串烧","cue":"C→G→Am→Em→Fmaj7→C→Fmaj7→G，注意保留共同指","drillId":"canonProg"},{"id":"p120_4","mins":15,"bpm":65,"phase":"④ 技巧","title":"6 大核心技巧组合打磨","cue":"挑当前曲目需要的 2 个小节专项循环至零失误","drillId":"techCombo"},{"id":"p120_5","mins":10,"bpm":60,"phase":"🧘 休息","isRest":true,"title":"强制护手休息 + 精听原曲（10 分钟）","cue":"充分拉伸手腕肩颈，闭眼听 2 遍原曲记住强弱与呼吸停顿"},{"id":"p120_6","mins":30,"bpm":62,"phase":"⑤ 爆破","title":"主曲最难副歌 / 间奏微切片攻坚","cue":"拆成 2 小节一组，从 0.6x 阶梯提到 85%+ 速度","goPlaylist":true},{"id":"p120_7","mins":16,"bpm":76,"phase":"⑥ 表情","title":"全曲串联 + 强弱呼吸打磨","cue":"前奏轻、副歌亮、尾音慢琶音自然淡出，尝试半脱稿弹 2 遍"},{"id":"p120_8","mins":10,"bpm":76,"phase":"⑦ 存档","title":"正式录像留念 + 整理星级歌单","cue":"完整录 1 条成品存相册，切歌单更新进度/删不喜欢的歌","goPlaylist":true}]}};
+
+/* =========================================================
+   3. VERIFIED FREE-FRIENDLY STAR-RATED PLAYLIST (89 SONGS)
+   ========================================================= */
+const PLAYLIST = [{"id":"pl_001","star":1,"title":"《小星星》零基础单音 / 轻低音入门","category":"经典/古典/民谣","tuning":"标准调弦 · 全 0–3 品","isStandard":true,"starSource":"漫漫学童 1★ · 零基础第 1 曲","scoreBadge":"视频动态谱+简谱","scoreText":"漫漫学童画面自带同步六线谱+和弦图+简谱；浩天/鱼塘逐音手把手教指法安排","scoreUrl":"","scoreUrlLabel":"","note":"右手食指/中指(I-M)交替拨弦第一曲，毫无压力建立成就感。","videos":[{"title":"不要好高骛远，先从《小星星》开始练吧，难度★","author":"吉他-漫漫学童","meta":"11.6万播放 · 00:39 · 同步动态谱","url":"https://www.bilibili.com/video/BV1Bh411n7Ap"},{"title":"《小星星》指法安排原则（带伴奏）","author":"鱼塘吉他教学","meta":"33.4万播放 · 04:08","url":"https://www.bilibili.com/video/BV1Tt411t7uZ"},{"title":"吉他指弹入门教学（小星星）独奏初级，非常适合新手练习","author":"浩天吉他派","meta":"14.9万播放 · 09:43","url":"https://www.bilibili.com/video/BV1iK4y1j7jA"},{"title":"怪咖吉他第 9 课 -《小星星》独奏详细讲解","author":"小V吉他屋","meta":"11.4万播放 · 10:54","url":"https://www.bilibili.com/video/BV1t4411M7oU"}]},{"id":"pl_002","star":1,"title":"《欢乐颂》贝多芬单音入门","category":"经典/古典/民谣","tuning":"标准调弦 · 全 0–3 品","isStandard":true,"starSource":"零基础必练 · 1★","scoreBadge":"视频内附谱","scoreText":"视频内带谱面与手部特写，全 0–3 品免横按，1 天即可弹通","scoreUrl":"","scoreUrlLabel":"","note":"熟悉 1–2 弦音位与附点节奏的必练经典。","videos":[{"title":"吉他零基础教学：第 10 课 单音练习曲《欢乐颂》","author":"Gorilla歌芮拉音乐","meta":"3.0万播放 · 07:01","url":"https://www.bilibili.com/video/BV1MA411E7G7"},{"title":"欢乐颂吉他指弹 - 入门级练习示范","author":"沐小鱼呀","meta":"3.6万播放 · 01:48","url":"https://www.bilibili.com/video/BV1XE411P75L"}]},{"id":"pl_003","star":1,"title":"《送别》新手独奏必练","category":"经典/古典/民谣","tuning":"标准调弦 · G调 0–3 品","isStandard":true,"starSource":"漫漫学童 1★ · 必练经典","scoreBadge":"视频动态谱+简谱","scoreText":"漫漫学童画面自带清晰六线谱 + 和弦按法图 + 简谱歌词，直接照着就能练","scoreUrl":"","scoreUrlLabel":"","note":"最经典的新手第一首抒情独奏，旋律好听且换弦轻松。","videos":[{"title":"《送别》难度★，适合新手的独奏，简单好听，经典必练曲目","author":"吉他-漫漫学童","meta":"13.4万播放 · 00:50 · 带和弦图/简谱","url":"https://www.bilibili.com/video/BV1CZ4y167bp"},{"title":"【吉他独奏慢速示范】送别（清晰手部特写）","author":"吉他老杨","meta":"2.7万播放 · 02:04","url":"https://www.bilibili.com/video/BV1Zt4y177gt"}]},{"id":"pl_004","star":1,"title":"《生日快乐》Happy Birthday（3/4 拍）","category":"经典/古典/民谣","tuning":"标准调弦 · 免大横按","isStandard":true,"starSource":"Sky Guitar 1★ · 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 简介直接附免费百度网盘曲谱+提取码，画面自带五线/六线谱；大树音乐屋 11 分钟详解","scoreUrl":"","scoreUrlLabel":"","note":"聚会露一手神器，只需 3 个基础和弦。","videos":[{"title":"简单好听有教学！《生日快乐》Happy Birthday【附谱】","author":"Pirafu (Sky Guitar)","meta":"20.6万播放 · 01:08 · 封面标★☆☆☆☆","url":"https://www.bilibili.com/video/BV1ab411i7Pg"},{"title":"【吉他教学】简单易学《生日快乐》入门吉他指弹详细讲解","author":"大树音乐屋","meta":"38.4万播放 · 11:46","url":"https://www.bilibili.com/video/BV175411j7dE"}]},{"id":"pl_005","star":1,"title":"《致爱丽丝 Für Elise》新手无横按版","category":"经典/古典/民谣","tuning":"标准调弦 · 0–4 品免横按","isStandard":true,"starSource":"漫漫学童 1★ + 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 附免费网盘谱+同步谱；漫漫学童动态谱+简谱；岛屿吉他 17 分钟教学","scoreUrl":"","scoreUrlLabel":"","note":"辨识度拉满的贝多芬名曲，3 版免费资源任挑！","videos":[{"title":"简单好听有教学！《致爱丽丝》For Elise【附谱】","author":"Pirafu","meta":"11.0万播放 · 01:59 · 免费网盘谱","url":"https://www.bilibili.com/video/BV12t411J7PN"},{"title":"《致爱丽丝》新手练习曲 难度:★","author":"吉他-漫漫学童","meta":"6.5万播放 · 01:26 · 动态六线谱","url":"https://www.bilibili.com/video/BV12341127xK"},{"title":"适合新手的吉他指弹～《致爱丽丝》详细教学讲解","author":"岛屿吉他","meta":"2.6万播放 · 17:28","url":"https://www.bilibili.com/video/BV1JD4y187PE"}]},{"id":"pl_006","star":1,"title":"《寂静之声 The Sound of Silence》","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1★ + Pirafu 免费谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 附免费百度网盘谱 + 教学；漫漫学童 1★ 简化动态谱","scoreUrl":"","scoreUrlLabel":"","note":"电影《毕业生》永恒经典插曲，安静深沉又好上手。","videos":[{"title":"简单好听有教学！《寂静之声》The Sound of Silence - Paul Simon","author":"Pirafu","meta":"23.7万播放 · 02:46 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1Kb411G7ZV"},{"title":"《寂静之声》（The Sound Of Silence）难度:★ 经典之作《毕业生》插曲","author":"吉他-漫漫学童","meta":"3.7万播放 · 00:47 · 动态谱","url":"https://www.bilibili.com/video/BV13T4y1f7kb"}]},{"id":"pl_007","star":1,"title":"《友谊地久天长 Auld Lang Syne》","category":"经典/古典/民谣","tuning":"标准调弦 · 免大横按","isStandard":true,"starSource":"零基础入门 · 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 简介附免费百度网盘谱；老姚吉他从零起步 20 分钟细致教学","scoreUrl":"","scoreUrlLabel":"","note":"专练附点长短拍与大拇指轻低音。","videos":[{"title":"简单好听有教学！《友谊天长地久》Auld Lang Syne【附谱】","author":"Pirafu","meta":"5.2万播放 · 02:43 · 免费网盘谱","url":"https://www.bilibili.com/video/BV124411j7xA"},{"title":"老姚吉他从零起步基础教学（12）《友谊地久天长》","author":"老姚吉他","meta":"30.0万播放 · 19:52","url":"https://www.bilibili.com/video/BV1Ns41157gk"}]},{"id":"pl_008","star":1,"title":"《茉莉花》中国风民谣指弹","category":"经典/古典/民谣","tuning":"标准调弦 · 全 0–3 品","isStandard":true,"starSource":"新手向 · 1★","scoreBadge":"视频内附谱","scoreText":"chen_wz 画面自带动态六线谱；七彩洋芋 14 分钟逐小节教学","scoreUrl":"","scoreUrlLabel":"","note":"五声音阶极其顺手，单音过渡轻低音最佳桥梁。","videos":[{"title":"【指弹吉他谱，新手向】武林外传bgm - 茉莉花","author":"chen_wz","meta":"2.3万播放 · 01:56 · 动态谱","url":"https://www.bilibili.com/video/BV1Ey4y1a7oN"},{"title":"茉莉花吉他指弹教学（完整详细讲解）","author":"七彩洋芋-荞志","meta":"2.1万播放 · 14:02","url":"https://www.bilibili.com/video/BV1di4y1b7aU"}]},{"id":"pl_009","star":1,"title":"《星月神话》真正入门级独奏","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 · 入门级 1★","scoreBadge":"视频动态谱+简谱","scoreText":"画面自带同步六线谱、和弦图与简谱，慢速跟着视频即可学完","scoreUrl":"","scoreUrlLabel":"","note":"7.1 万播放好评入门流行独奏，简单又好听。","videos":[{"title":"《星月神话》这种吉他谱真的太适合新手了 Ⅰ 真正的入门级难度，简单又好听！","author":"吉他-漫漫学童","meta":"7.1万播放 · 02:00 · 动态谱","url":"https://www.bilibili.com/video/BV1PG41147M7"}]},{"id":"pl_010","star":1,"title":"《虫儿飞》新手练习曲","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1★","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步滚动六线谱 + 和弦图 + 简谱，开 0.75x 就能跟弹","scoreUrl":"","scoreUrlLabel":"","note":"经典温柔童谣，极易弹出温润氛围感。","videos":[{"title":"《虫儿飞》难度★ 简单好听 新手练习曲","author":"吉他-漫漫学童","meta":"4.4万播放 · 01:19 · 动态谱","url":"https://www.bilibili.com/video/BV1y44y1E7Si"}]},{"id":"pl_011","star":1,"title":"《云宫迅音》（西游记主题曲）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1.5★（★☆）","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+简谱，节奏带感又适合新手","scoreUrl":"","scoreUrlLabel":"","note":"4.2 万播放的趣味入门曲，练完很有成就感！","videos":[{"title":"《云宫迅音》难度:★☆ 适合新手","author":"吉他-漫漫学童","meta":"4.2万播放 · 01:17 · 动态谱","url":"https://www.bilibili.com/video/BV1aC4y1c75c"}]},{"id":"pl_012","star":1,"title":"《大鱼》慢曲指弹独奏","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1.5★（★☆）","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+和弦图+简谱，节奏舒缓适合新手","scoreUrl":"","scoreUrlLabel":"","note":"《大鱼海棠》主题曲简化独奏版，慢弹非常唯美。","videos":[{"title":"《大鱼》难度★☆‖好听的慢曲‖指弹独奏","author":"吉他-漫漫学童","meta":"1.6万播放 · 02:10 · 动态谱","url":"https://www.bilibili.com/video/BV1qg4y1N7ZE"}]},{"id":"pl_013","star":1,"title":"《小步舞曲 Minuet》古典启蒙","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu 1★ · 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 画面同步五线/六线谱，简介附免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"巴洛克风格必弹小品，训练右手声部清晰度。","videos":[{"title":"简单好听有教学！小步舞曲 Minuet【附谱】","author":"Pirafu","meta":"6.4万播放 · 01:36 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1PJ411w7Dp"}]},{"id":"pl_014","star":1,"title":"《平安夜 Silent Night》","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu 1★ · 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 同步五线/六线谱 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"温和的 6/8 摇篮感，非常适合练慢速控制。","videos":[{"title":"简单好听有教学！平安夜 Silent Night【附谱】","author":"Pirafu","meta":"2.4万播放 · 02:33 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1EE411q774"}]},{"id":"pl_015","star":1,"title":"《哈巴涅拉 Habanera》（卡门经典旋律）","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu 1★ · 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 同步谱面 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"耳熟能详的歌剧名段，短小精悍、半音阶极其有趣。","videos":[{"title":"简单好听有教学！Habanera 哈巴涅拉【附谱】","author":"Pirafu","meta":"1.6万播放 · 01:37 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1UE411X7F6"}]},{"id":"pl_016","star":1,"title":"《卡鲁利 C 大调圆舞曲》古典入门第 1 曲","category":"经典/古典/民谣","tuning":"标准调弦 · 3/4 拍","isStandard":true,"starSource":"古典考级第 1 曲 · 1★","scoreBadge":"公版免费PDF直达","scoreText":"公版古典名作，Mutopia 开源库可免注册免费直下 PDF 原谱","scoreUrl":"https://www.mutopiaproject.org/cgibin/make-table.cgi?Instrument=Guitar","scoreUrlLabel":"Mutopia 免费公版谱库","note":"专治右手 P-I-M-A 流畅度的 19 世纪华尔兹经典。","videos":[{"title":"【古典吉他必练】华尔兹 - 卡鲁里（赵长贵老师示范讲解）","author":"飞音大侠","meta":"3240播放 · 02:43","url":"https://www.bilibili.com/video/BV1b4411x7oM"},{"title":"《圆舞曲》卡鲁里 古典吉他渐进学习曲目第二集","author":"皓乐吉他","meta":"2377播放 · 00:55","url":"https://www.bilibili.com/video/BV1dB4y1f7SF"}]},{"id":"pl_017","star":1,"title":"《多年以前》新手练习曲","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1★","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+和弦图+简谱，不到 1 分钟短小精悍","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《多年以前》新手练习曲 难度:★","author":"吉他-漫漫学童","meta":"2.4万播放 · 00:49 · 动态谱","url":"https://www.bilibili.com/video/BV1Kb4y117qd"}]},{"id":"pl_018","star":1,"title":"《小蜜蜂》分清旋律与伴奏启蒙","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1★","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+简谱，专练边唱旋律边分清伴奏音","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《小蜜蜂》难度★，练习独奏曲一定要分清旋律音和伴奏音","author":"吉他-漫漫学童","meta":"1.9万播放 · 00:51 · 动态谱","url":"https://www.bilibili.com/video/BV1uF411x7zy"}]},{"id":"pl_019","star":1,"title":"《红河谷》新手练习曲","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1★","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+简谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《红河谷》新手练习曲 难度:★","author":"吉他-漫漫学童","meta":"1.2万播放 · 00:49 · 动态谱","url":"https://www.bilibili.com/video/BV1Ah411H7E9"}]},{"id":"pl_020","star":1,"title":"《苏珊娜》（蜜雪冰城原曲）","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1★","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+简谱，39 秒洗脑小曲超解压","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《苏珊娜》新手练习曲 难度:★ 蜜雪冰城原曲","author":"吉他-漫漫学童","meta":"9579播放 · 00:39 · 动态谱","url":"https://www.bilibili.com/video/BV17L41137t8"}]},{"id":"pl_021","star":1,"title":"《甜蜜的家》新手练习曲","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1★","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+简谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《甜蜜的家》新手练习曲 难度:★","author":"吉他-漫漫学童","meta":"7166播放 · 01:03 · 动态谱","url":"https://www.bilibili.com/video/BV18r4y117kL"}]},{"id":"pl_022","star":1,"title":"《卡布里岛》新手练习曲","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 1★","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+简谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《卡布里岛》新手练习曲 难度:★","author":"吉他-漫漫学童","meta":"6905播放 · 01:17 · 动态谱","url":"https://www.bilibili.com/video/BV1vP4y157xg"}]},{"id":"pl_023","star":2,"title":"《晴天》- 周杰伦","category":"华语流行","tuning":"标准调弦（免大横按）","isStandard":true,"starSource":"669万播放神课 · 2★主力","scoreBadge":"视频附动态谱","scoreText":"三弦吉他与电子马龙画面自带完整动态六线谱；伟康提供 24 分钟原版 + 44 分钟 2022 重制保姆教学","scoreUrl":"","scoreUrlLabel":"","note":"新手最容易弹得像模像样的周杰伦金曲，核心诀窍是无名指锚定 2 弦 3 品！","videos":[{"title":"《晴天》详细的指弹教学｜这么简单确定你不学？","author":"伟康吉他教室","meta":"669.8万播放 · 24:32 · 标准调弦","url":"https://www.bilibili.com/video/BV1hy4y1H7ge"},{"title":"《晴天》详细指弹教程｜2022重制版 这么好听你确定不来学？","author":"伟康吉他教室","meta":"69.4万播放 · 44:41","url":"https://www.bilibili.com/video/BV1CR4y1P7Gk"},{"title":"《超简单指弹吉他谱》—— 晴天（带完整动态谱）","author":"三弦吉他","meta":"19.8万播放 · 03:25 · 动态谱","url":"https://www.bilibili.com/video/BV1iF411g7u6"},{"title":"【附谱】初学者必弹系列《晴天》简单好听","author":"电子马龙","meta":"14.8万播放 · 06:01 · 附同步谱","url":"https://www.bilibili.com/video/BV1FE411V7zm"}]},{"id":"pl_024","star":2,"title":"《天空之城》久石让 / 宫崎骏","category":"动漫/影视OST","tuning":"标准调弦 · Am调","isStandard":true,"starSource":"151万播放入门神曲 · 2★","scoreBadge":"免费谱+动态谱多版","scoreText":"鱼塘/王坚公众号免费领谱；精品吉他谱附完整 GTP；电子马龙与漫漫学童画面自带同步六线谱","scoreUrl":"","scoreUrlLabel":"","note":"人手一首的指弹启蒙神曲，6 个高分版本从简到全任选！","videos":[{"title":"【零基础弹一首歌】《天空之城》完整演奏示范 + 超细致讲解！","author":"鱼塘吉他教学","meta":"151.3万播放 · 34:52 · 公众号免费领谱","url":"https://www.bilibili.com/video/BV1ut411s7s1"},{"title":"【附谱】初学者必弹系列《天空之城》简单好听","author":"电子马龙","meta":"23.7万播放 · 03:13 · 动态谱","url":"https://www.bilibili.com/video/BV1qt4y1C7y8"},{"title":"《天空之城》指弹吉他教学王坚老师亲自讲解（同步谱演示）","author":"王坚吉他","meta":"9.6万播放 · 16:27 · 免费下载谱","url":"https://www.bilibili.com/video/BV1p4411v74Z"},{"title":"两个版本《天空之城》你更喜欢哪个呢【附指弹谱】","author":"王坚吉他","meta":"6.5万播放 · 23:28 · 附谱","url":"https://www.bilibili.com/video/BV1J7411Z7ia"},{"title":"《天空之城》★★当初因为这首曲子而学了吉他","author":"吉他-漫漫学童","meta":"5.3万播放 · 02:47 · 动态谱","url":"https://www.bilibili.com/video/BV1Uq4y1r7ar"},{"title":"久石让《天空之城》吉他谱完美版 - 附 GTP 谱","author":"精品吉他谱","meta":"附完整GTP · 02:16","url":"https://www.bilibili.com/video/BV1NA4y1f7YU"}]},{"id":"pl_025","star":2,"title":"《千与千寻 / Always With Me》永远同在","category":"动漫/影视OST","tuning":"标准调弦 · 3/4 拍","isStandard":true,"starSource":"漫漫学童 2★ 55万 + 多版免费谱","scoreBadge":"免费谱+动态谱多版","scoreText":"大智吉他免费领谱；漫漫学童与电子马龙画面自带同步谱；鱼塘/伟康手把手保姆讲解","scoreUrl":"","scoreUrlLabel":"","note":"3/4 拍治愈华尔兹，5 个高口碑版本，新手 1 周就能弹得很动听。","videos":[{"title":"《千与千寻》难度★★，这么好听还简单，肯定要练呀 Ⅰ 入门曲","author":"吉他-漫漫学童","meta":"55.3万播放 · 01:54 · 动态谱","url":"https://www.bilibili.com/video/BV1a34y1d7bj"},{"title":"《千与千寻》Always with me 指弹教程｜这么简单确定你不想学吗？","author":"伟康吉他教室","meta":"15.5万播放 · 15:09","url":"https://www.bilibili.com/video/BV1i44y137FK"},{"title":"【附谱】初学者必弹系列千与千寻《Always with me》","author":"电子马龙","meta":"13.2万播放 · 02:36 · 动态谱","url":"https://www.bilibili.com/video/BV1At4y1q7r7"},{"title":"【大智有谱】吉他独奏宫崎骏《千与千寻》片尾曲《Always with me》","author":"大智吉他","meta":"4.8万播放 · 03:47 · 公众号免费领谱","url":"https://www.bilibili.com/video/BV1jk4y187Vr"},{"title":"【吉他零基础弹一首歌】《always with me（与你同在）》超级细致的讲解教学！","author":"鱼塘吉他教学","meta":"2.5万播放 · 29:35","url":"https://www.bilibili.com/video/BV164411b7tu"}]},{"id":"pl_026","star":2,"title":"《卡农 Canon》新手简化版","category":"经典/古典/民谣","tuning":"标准调弦 · C调免大横按","isStandard":true,"starSource":"漫漫学童 2★ + Pirafu 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 简介直附免费百度网盘曲谱；音伴/漫漫学童/王坚均为新手极简版","scoreUrl":"","scoreUrlLabel":"","note":"学会 C-G-Am-Em-F-C-F-G 黄金走向，一首顶十首！","videos":[{"title":"新手必学经典！《卡农》超级简单版指弹独奏教学讲解","author":"音伴吉他课堂","meta":"86.0万播放 · 06:23 · 零横按","url":"https://www.bilibili.com/video/BV1if4y1A7SZ"},{"title":"《卡农》难度:★★永恒经典，必练曲目，简单又好听！","author":"吉他-漫漫学童","meta":"47.7万播放 · 01:58 · 动态谱","url":"https://www.bilibili.com/video/BV1mt4y1V7Ku"},{"title":"简单好听有教学！《卡农》Canon【附谱】","author":"Pirafu","meta":"36.4万播放 · 05:23 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1Jb411v7Kt"},{"title":"单音练习曲《卡农》（有伴奏，极简版）","author":"鱼塘吉他教学","meta":"3.7万播放 · 03:56","url":"https://www.bilibili.com/video/BV1Tb41127G5"}]},{"id":"pl_027","star":2,"title":"《斯卡布罗集市 Scarborough Fair》","category":"经典/古典/民谣","tuning":"标准调弦 · Am调 3/4 拍","isStandard":true,"starSource":"漫漫学童 2★ + 王坚免费谱","scoreBadge":"视频附免费谱","scoreText":"王坚吉他视频明确附免费吉他谱；漫漫学童带完整动态六线谱+简谱","scoreUrl":"","scoreUrlLabel":"","note":"中世纪英格兰名曲，指弹新人必弹经典。","videos":[{"title":"《斯卡布罗集市》难度★★，永恒经典，必练曲目","author":"吉他-漫漫学童","meta":"22.9万播放 · 02:01 · 动态谱","url":"https://www.bilibili.com/video/BV1dr4y1i7SZ"},{"title":"《斯卡布罗集市》目前自己最满意的版本｜附免费吉他谱｜王坚吉他","author":"王坚吉他","meta":"8.3万播放 · 13:34 · 附免费谱","url":"https://www.bilibili.com/video/BV1vV411H7YB"}]},{"id":"pl_028","star":2,"title":"《绿袖子 Greensleeves》英格兰民谣","category":"经典/古典/民谣","tuning":"标准调弦 · Am调 3/4 拍","isStandard":true,"starSource":"漫漫学童 2★ + Pirafu/大智免费谱","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 免费网盘谱；大智吉他 26 分钟保姆教学+免费乐谱；漫漫学童动态谱","scoreUrl":"","scoreUrlLabel":"","note":"古典韵味极浓的入门必弹曲。","videos":[{"title":"简单好听有教学！绿袖子 Greensleeves【附谱】","author":"Pirafu","meta":"11.9万播放 · 03:44 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1SJ411M76b"},{"title":"《绿袖子》难度★★，你们一定听过这首英国民谣，入门必练曲目","author":"吉他-漫漫学童","meta":"4.7万播放 · 01:54 · 动态谱","url":"https://www.bilibili.com/video/BV1hv411M7qg"},{"title":"保姆式吉他独奏教学+乐谱 英格兰民谣《绿袖子》（Greensleeves）","author":"大智吉他","meta":"3.4万播放 · 26:06 · 免费乐谱","url":"https://www.bilibili.com/video/BV1Ft4y1K7cd"},{"title":"【大智有谱】吉他独奏英格兰民谣“绿袖子”完整示范","author":"大智吉他","meta":"3.3万播放 · 01:37","url":"https://www.bilibili.com/video/BV1Qg411z7id"}]},{"id":"pl_029","star":2,"title":"《童话》- 光良","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 2★ · 免费领谱","scoreBadge":"此谱免费领取","scoreText":"标题明标「此谱免费领取」且视频画面自带清晰同步动态谱","scoreUrl":"","scoreUrlLabel":"","note":"全民 K 歌经典，弹出来身边的朋友一秒就能跟唱。","videos":[{"title":"《童话》难度: ★★ 此谱免费领取 Ⅰ 吉他指弹","author":"吉他-漫漫学童","meta":"2.8万播放 · 03:50 · 免费领谱+动态谱","url":"https://www.bilibili.com/video/BV1mL4y1j7ob"}]},{"id":"pl_030","star":2,"title":"《月亮代表我的心》","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 2★ · 免费领谱","scoreBadge":"此谱免费领取","scoreText":"标题明标「此谱免费领取」且视频画面自带同步六线谱+简谱","scoreUrl":"","scoreUrlLabel":"","note":"长辈与朋友通杀的经典华语老歌。","videos":[{"title":"《月亮代表我的心》难度:★★此谱免费领取 Ⅰ 吉他指弹","author":"吉他-漫漫学童","meta":"8820播放 · 03:28 · 免费领谱+动态谱","url":"https://www.bilibili.com/video/BV1rF411L7y9"}]},{"id":"pl_031","star":2,"title":"《花海》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 184万 + 电子马龙附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"电子马龙画面自带完整标准调弦六线谱；伟康 20 分钟零门槛保姆讲解","scoreUrl":"","scoreUrlLabel":"","note":"超高人气周杰伦新手必学指弹。","videos":[{"title":"《花海》详细的指弹教学｜这么简单确定你不学？","author":"伟康吉他教室","meta":"184.8万播放 · 20:04","url":"https://www.bilibili.com/video/BV1qU4y1s7Je"},{"title":"【附谱】初学者必弹系列《花海》","author":"电子马龙","meta":"5.9万播放 · 05:38 · 动态谱","url":"https://www.bilibili.com/video/BV1W14y1s7K8"}]},{"id":"pl_032","star":2,"title":"《安河桥》- 宋冬野","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 101万 + 电子马龙附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"伟康 15 分钟超简单版（纯看视频免费跟完）；电子马龙附同步谱与底鼓间奏讲解","scoreUrl":"","scoreUrlLabel":"","note":"不想买高价谱？伟康 101 万播放这版 + 电子马龙附谱直接免费学会！","videos":[{"title":"《安河桥》详细的指弹教学｜这么简单确定你不想学吗？","author":"伟康吉他教室","meta":"101.4万播放 · 15:29","url":"https://www.bilibili.com/video/BV1u54y1a7ky"},{"title":"【附谱】超好听的《安和桥》带底鼓间奏讲解 炫技必备！","author":"电子马龙","meta":"4.7万播放 · 03:04 · 附谱","url":"https://www.bilibili.com/video/BV1Hk4y1k7As"}]},{"id":"pl_033","star":2,"title":"《蒲公英的约定》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 85万 + 电子马龙附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"电子马龙画面附清晰动态六线谱；伟康 15 分钟保姆教学","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《蒲公英的约定》详细的指弹教学｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"85.1万播放 · 15:38","url":"https://www.bilibili.com/video/BV12B4y1A7UH"},{"title":"【附谱】初学者必弹系列《蒲公英的约定》简单好听","author":"电子马龙","meta":"3.1万播放 · 02:14 · 动态谱","url":"https://www.bilibili.com/video/BV1ft4y1X7i2"}]},{"id":"pl_034","star":2,"title":"《稻香》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 56万 + 电子马龙附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"电子马龙 29.6 万播放【附谱】简洁好听；伟康 24 分钟完整手把手教","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《稻香》详细的指弹教学｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"56.3万播放 · 24:46","url":"https://www.bilibili.com/video/BV1jh411U7ps"},{"title":"【附谱】初学者必弹系列《稻香》简单好听","author":"电子马龙","meta":"29.6万播放 · 03:24 · 动态谱","url":"https://www.bilibili.com/video/BV1Nv41167BD"}]},{"id":"pl_035","star":2,"title":"《青花瓷》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"电子马龙附谱 + 伟康 · 2★","scoreBadge":"视频附动态谱","scoreText":"电子马龙 22.5 万播放自带清晰动态谱；伟康 18 分钟细致教学","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【附谱】初学者必弹系列《青花瓷》简单好听","author":"电子马龙","meta":"22.5万播放 · 04:04 · 动态谱","url":"https://www.bilibili.com/video/BV14C4y1a7rc"},{"title":"《青花瓷》详细的指弹教程｜这么简单确定你不想学吗？","author":"伟康吉他教室","meta":"17.9万播放 · 17:55","url":"https://www.bilibili.com/video/BV17v411e7ef"}]},{"id":"pl_036","star":2,"title":"《七里香》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 39万 + 电子马龙附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"电子马龙重制版附完整同步谱；伟康 17 分钟教学","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《七里香》详细的指弹教学｜这么简单确定你不学？","author":"伟康吉他教室","meta":"39.1万播放 · 16:50","url":"https://www.bilibili.com/video/BV1Lp4y1W7yV"},{"title":"【附谱】初学者必弹系列《七里香》简单好听【重制版】","author":"电子马龙","meta":"5.9万播放 · 01:49 · 动态谱","url":"https://www.bilibili.com/video/BV1854y1e77D"}]},{"id":"pl_037","star":2,"title":"《告白气球》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"电子马龙初学者附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"全标准调弦、画面同步六线谱，节奏轻快甜美","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【附谱】初学者必弹系列《告白气球》简单好听","author":"电子马龙","meta":"17.7万播放 · 03:47 · 动态谱","url":"https://www.bilibili.com/video/BV1Wt4y197xz"}]},{"id":"pl_038","star":2,"title":"《一路向北》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"电子马龙初学者附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"标准调弦，画面同步清晰六线谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【附谱】初学者必弹系列《一路向北》","author":"电子马龙","meta":"4.3万播放 · 05:20 · 动态谱","url":"https://www.bilibili.com/video/BV1WL4y1a7oy"}]},{"id":"pl_039","star":2,"title":"《发如雪》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"电子马龙初学者附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"标准调弦，画面同步清晰六线谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【附谱】初学者必弹系列《发如雪》经典重现","author":"电子马龙","meta":"5.2万播放 · 04:49 · 动态谱","url":"https://www.bilibili.com/video/BV1E5411H71d"}]},{"id":"pl_040","star":2,"title":"《暗号》- 周杰伦","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"电子马龙初学者附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"标准调弦，画面同步清晰六线谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【附谱】初学者必弹系列《暗号》","author":"电子马龙","meta":"1.9万播放 · 03:19 · 动态谱","url":"https://www.bilibili.com/video/BV1KT411J72u"}]},{"id":"pl_041","star":2,"title":"《后来》- 刘若英","category":"华语流行","tuning":"标准调弦 · C调下行低音","isStandard":true,"starSource":"伟康 20万 + 老默er · 2★","scoreBadge":"视频同步教学","scoreText":"伟康 30 分钟新手友好版；老默er 43 分钟深情完整精讲","scoreUrl":"","scoreUrlLabel":"","note":"练熟 C→G/B→Am 低音阶梯下行，抒情指弹通杀。","videos":[{"title":"《后来》详细的指弹教学｜这么简单确定你不想学吗？","author":"伟康吉他教室","meta":"20.7万播放 · 30:19","url":"https://www.bilibili.com/video/BV1j54y1V74x"},{"title":"指弹教学｜这个版本的《后来》也许能让你身临其境","author":"老默er","meta":"6.3万播放 · 43:36","url":"https://www.bilibili.com/video/BV14t4y1Y72r"}]},{"id":"pl_042","star":2,"title":"《平凡之路》- 朴树","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 76.5万 · 2★","scoreBadge":"免费完整视频课","scoreText":"伟康 19 分钟完整手把手拆解，纯看视频即可学会","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《平凡之路》详细的指弹教学｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"76.5万播放 · 19:12","url":"https://www.bilibili.com/video/BV1oM4y1N7hy"}]},{"id":"pl_043","star":2,"title":"《成都》- 赵雷","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 39万 + 电子马龙附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"电子马龙画面自带同步六线谱；伟康 17 分钟教学","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《成都》详细的指弹教程｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"39.1万播放 · 17:08","url":"https://www.bilibili.com/video/BV175411K723"},{"title":"【附谱】初学者必弹系列《成都》简单好听","author":"电子马龙","meta":"9.9万播放 · 02:10 · 动态谱","url":"https://www.bilibili.com/video/BV1pZ4y1p78R"}]},{"id":"pl_044","star":2,"title":"《江南》- 林俊杰","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"电子马龙 22.7万附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"全标准调弦、免拧琴弦，画面同步清晰六线谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【附谱】初学者必弹系列《江南》","author":"电子马龙","meta":"22.7万播放 · 04:16 · 动态谱","url":"https://www.bilibili.com/video/BV1wt4y1v7Ap"}]},{"id":"pl_045","star":2,"title":"《红色高跟鞋》- 蔡健雅","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 46.6万 · 2★","scoreBadge":"免费完整视频课","scoreText":"伟康 19 分钟保姆级教学，慵懒律动超好听","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《红色高跟鞋》吉他教程｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"46.6万播放 · 19:32","url":"https://www.bilibili.com/video/BV1QF411A7Aj"}]},{"id":"pl_046","star":2,"title":"《偏爱》（仙剑三插曲）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"伟康 51.8万 · 2★","scoreBadge":"免费完整视频课","scoreText":"伟康 23 分钟完整保姆讲解，情怀满分","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《偏爱》详细的指弹教学｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"51.8万播放 · 23:06","url":"https://www.bilibili.com/video/BV1SK4y1X74B"}]},{"id":"pl_047","star":2,"title":"《好想爱这个世界啊》- 华晨宇","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"电子马龙初学者附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"标准调弦，画面同步清晰六线谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【附谱】初学者必弹系列《好想爱这个世界啊》简单好听","author":"电子马龙","meta":"2.7万播放 · 01:46 · 动态谱","url":"https://www.bilibili.com/video/BV1Z741127yM"}]},{"id":"pl_048","star":2,"title":"《小宇》- 张震岳","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"电子马龙初学者附谱 · 2★","scoreBadge":"视频附动态谱","scoreText":"标准调弦，画面同步清晰六线谱，温柔清爽","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【附谱】《小宇》指弹玩家也有一个弹唱梦","author":"电子马龙","meta":"5041播放 · 06:28 · 动态谱","url":"https://www.bilibili.com/video/BV14T4y1R77w"}]},{"id":"pl_049","star":2,"title":"《向云端》- 小霞 / 海洋Bo","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"大智有谱 · 免费领谱 · 2★","scoreBadge":"公众号免费领谱","scoreText":"视频带同步谱，简介注明微信公众号「大智吉他」回复曲名免费获取完整谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【大智有谱】吉他独奏版《向云端》","author":"大智吉他","meta":"5.8万播放 · 02:23 · 免费领谱","url":"https://www.bilibili.com/video/BV14u411h7AY"}]},{"id":"pl_050","star":2,"title":"《这世界那么多人》- 莫文蔚","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"大智有谱 · 免费领谱 · 2★","scoreBadge":"公众号免费领谱","scoreText":"视频带同步谱，公众号「大智吉他」回复曲名免费获取","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【大智有谱】这世界那么多人","author":"大智吉他","meta":"3.1万播放 · 04:07 · 免费领谱","url":"https://www.bilibili.com/video/BV1eT411c75Q"}]},{"id":"pl_051","star":2,"title":"《海绵宝宝片尾曲》超解压小曲","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"大智吉他 · 教学+免费谱 · 2★","scoreBadge":"视频附免费谱","scoreText":"11 分钟完整教学 + 同步乐谱，欢快轻盈超级解压","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【吉他指弹】海绵宝宝片尾曲 + 教学 + 乐谱","author":"大智吉他","meta":"7.3万播放 · 10:58 · 教学+乐谱","url":"https://www.bilibili.com/video/BV1hA411x7Em"}]},{"id":"pl_052","star":2,"title":"《女儿情》（86 版西游记插曲）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"大智吉他 · 免费乐谱 · 2★","scoreBadge":"标题明标免费乐谱","scoreText":"大智吉他免费乐谱系列，古风婉转极耐听","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【免费乐谱】古典吉他独奏86版《西游记》插曲《女儿情》","author":"大智吉他","meta":"古典独奏 · 免费乐谱","url":"https://www.bilibili.com/video/BV1sYSdYaELA"}]},{"id":"pl_053","star":2,"title":"《风之丘》（宫崎骏·魔女宅急便）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"大智吉他 · 免费领谱 · 2★","scoreBadge":"公众号免费领谱","scoreText":"大智吉他改编独奏，画面带谱且公众号免费领谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【大智吉他】古典吉他独奏宫崎骏《魔女宅急便》片尾曲《风之丘》","author":"大智吉他","meta":"2.9万播放 · 免费领谱","url":"https://www.bilibili.com/video/BV1dC4y1w7yU"}]},{"id":"pl_054","star":2,"title":"《奇异恩典 Amazing Grace》3/4 拍","category":"经典/古典/民谣","tuning":"标准调弦 · 3/4 拍","isStandard":true,"starSource":"经典双声部 · 2★","scoreBadge":"视频附完整谱","scoreText":"吉他世界网 21 分钟【完整谱+教学】；398 吉他附清晰带谱演示","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"吉他演奏《Amazing Grace》【完整谱+教学】","author":"吉他世界网","meta":"完整讲解 · 20:55 · 附完整谱","url":"https://www.bilibili.com/video/BV13U4y157v9"},{"title":"奇异恩典-Amazing Grace - 古典吉他独奏带谱教学","author":"398吉他教程曲谱","meta":"9111播放 · 02:09 · 带谱","url":"https://www.bilibili.com/video/BV12k4y1C75R"}]},{"id":"pl_055","star":2,"title":"《梦中的婚礼》理查德·克莱德曼","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 2★","scoreBadge":"视频动态谱+简谱","scoreText":"画面自带同步六线谱+简谱，钢琴神曲吉他版","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《梦中的婚礼》★★ 经典吉他指弹动态谱","author":"吉他-漫漫学童","meta":"3.9万播放 · 03:55 · 动态谱","url":"https://www.bilibili.com/video/BV11r4y1C7Rw"}]},{"id":"pl_056","star":2,"title":"《花 Flower》- 岸部真明","category":"欧美/指弹名曲","tuning":"DADGAD 特殊调弦","isStandard":false,"starSource":"漫漫学童 2★ · 简谱对照","scoreBadge":"视频动态谱+简谱","scoreText":"画面自带完整动态六线谱 + 简谱对照，岸部真明最温柔入门曲之一","scoreUrl":"","scoreUrlLabel":"","note":"配合本工具「调音器 → DADGAD」先拧好弦就能跟着弹！","videos":[{"title":"《花》(Flower) 难度★★ 简谱对照版","author":"吉他-漫漫学童","meta":"2.0万播放 · 03:14 · 简谱对照","url":"https://www.bilibili.com/video/BV1jd4y1G7oC"}]},{"id":"pl_057","star":2,"title":"《流行的云》- 岸部真明","category":"欧美/指弹名曲","tuning":"特殊调弦（CGDGAD / 见视频）","isStandard":false,"starSource":"漫漫学童 2★ · 现代指弹必学","scoreBadge":"视频动态谱+简谱","scoreText":"岸部真明原版同步动态六线谱，旋律空灵治愈","scoreUrl":"","scoreUrlLabel":"","note":"很多指弹玩家的第一首真正意义上的「岸部真明」原版作品！","videos":[{"title":"《流行的云》难度★★，简单好听，入门必学，岸部真明原版","author":"吉他-漫漫学童","meta":"1.5万播放 · 04:34 · 动态谱","url":"https://www.bilibili.com/video/BV1Mi4y1d793"}]},{"id":"pl_058","star":2,"title":"《罗密欧与茱丽叶》电影经典配乐","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 2★","scoreBadge":"视频动态谱+简谱","scoreText":"画面同步六线谱+简谱，极具古典浪漫气息","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《罗密欧与茱丽叶》难度系数:★★ 经典曲目","author":"吉他-漫漫学童","meta":"1.0万播放 · 01:28 · 动态谱","url":"https://www.bilibili.com/video/BV1HU4y1F7zm"}]},{"id":"pl_059","star":3,"title":"《一生所爱》（大话西游片尾曲）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"大智吉他 · 免费图文原谱直达 · 3★","scoreBadge":"免费图文原谱直达","scoreText":"大智吉他直接在 B 站图文公开完整原谱（点右侧绿色按钮直看），配合 5 分钟原版示范零误差！","scoreUrl":"https://www.bilibili.com/opus/1134308529452089345","scoreUrlLabel":"打开免费图文原谱","note":"音色极度深情，而且谱子直接在 B 站免费公开，不用花一分钱！","videos":[{"title":"【大智有谱】古典吉他独奏《大话西游》片尾曲《一生所爱》","author":"大智吉他","meta":"5.5万播放 · 05:05 · 附B站免费图文谱","url":"https://www.bilibili.com/video/BV1Qj411t75o"}]},{"id":"pl_060","star":3,"title":"《穿越时空的思念》（犬夜叉插曲）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"王坚 3★免费图文谱 + 大智/漫漫学童","scoreBadge":"免费图文原谱直达","scoreText":"王坚吉他直接附 B 站免费图文原谱（点右侧直开）；大智/漫漫学童同步提供双版本参考","scoreUrl":"https://www.bilibili.com/opus/371371567090280413","scoreUrlLabel":"打开王坚免费图文谱","note":"B 站人气最高的日漫抒情指弹之一，免费原谱 + 14 分钟教学一站配齐！","videos":[{"title":"【指弹吉他】犬夜叉BGM《穿越时空的思念》免费曲谱｜王坚吉他教学（★★★）","author":"王坚吉他","meta":"6.9万播放 · 14:16 · 附免费图文谱","url":"https://www.bilibili.com/video/BV187411y7Cg"},{"title":"【大智吉他】古典吉他独奏改编：《穿越时空的思念》","author":"大智吉他","meta":"3.0万播放 · 03:12 · 免费领谱","url":"https://www.bilibili.com/video/BV1au4m1u7Vc"},{"title":"《犬夜叉》插曲-《穿越时空的思念》难度:★★☆ 简单好听","author":"吉他-漫漫学童","meta":"3324播放 · 02:12 · 动态谱","url":"https://www.bilibili.com/video/BV1uq4y1Y7kG"}]},{"id":"pl_061","star":3,"title":"《爱的罗曼史 Romance d'Amour》","category":"经典/古典/民谣","tuning":"标准调弦 · 3/4 拍三连音","isStandard":true,"starSource":"殿堂级必练 · 4版免费资源 · 3★","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 附免费网盘谱；大智附免费乐谱+保姆课；鱼塘 40 分钟零基础全拆解；漫漫学童动态谱","scoreUrl":"","scoreUrlLabel":"","note":"吉他界最具代表性的独奏曲，右手永远重复 P+A→M→I 三连音！","videos":[{"title":"【零基础弹一首歌】《爱的罗曼史》吉他教学完整版（超详细 40 分钟）","author":"鱼塘吉他教学","meta":"48.1万播放 · 39:49","url":"https://www.bilibili.com/video/BV1Vb411c7x5"},{"title":"好听有教学！《爱的罗曼史》Romance de Amor【附谱】","author":"Pirafu","meta":"21.2万播放 · 04:24 · 免费网盘谱","url":"https://www.bilibili.com/video/BV14b411g7Tm"},{"title":"《爱的罗曼斯》难度★★ 经典练习曲（动态谱）","author":"吉他-漫漫学童","meta":"4.0万播放 · 00:41 · 动态谱","url":"https://www.bilibili.com/video/BV1zU4y1A72U"},{"title":"免费乐谱及保姆式吉他教程《Romance d'Amour》第一部分","author":"大智吉他","meta":"2.3万播放 · 25:30 · 免费乐谱","url":"https://www.bilibili.com/video/BV1dz4y147ca"}]},{"id":"pl_062","star":3,"title":"《菊次郎的夏天 Summer》- 久石让","category":"动漫/影视OST","tuning":"标准调弦 · 轻快切分节奏","isStandard":true,"starSource":"伟康 58万 + 漫漫学童 2.5★ + 大智","scoreBadge":"免费谱+动态谱多版","scoreText":"漫漫学童画面自带动态谱；大智吉他免费领谱；伟康 15 分钟完整拆解","scoreUrl":"","scoreUrlLabel":"","note":"夏日必弹跳跃神曲，建议先把视频调 0.75x 啃切分节奏。","videos":[{"title":"《菊次郎的夏天》详细的指弹教学｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"58.9万播放 · 14:57","url":"https://www.bilibili.com/video/BV1CM4y1T7EZ"},{"title":"《菊次郎的夏天》好听易学的经典曲目《summer》Ⅰ 难度:★★☆","author":"吉他-漫漫学童","meta":"20.7万播放 · 02:01 · 动态谱","url":"https://www.bilibili.com/video/BV1N34y1j7sd"},{"title":"【大智有谱】吉他独奏电影《菊次郎的夏天》主题曲《Summer》","author":"大智吉他","meta":"4.8万播放 · 03:08 · 免费领谱","url":"https://www.bilibili.com/video/BV1X24y1T7N5"}]},{"id":"pl_063","star":3,"title":"《起风了》- 买辣椒也用券","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 41万 + 电子马龙附谱 38万 · 3★","scoreBadge":"视频附动态谱","scoreText":"电子马龙 38 万播放进阶必练附动态谱；伟康 16 分钟完整讲解","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《起风了》详细的指弹教学｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"41.4万播放 · 16:02","url":"https://www.bilibili.com/video/BV1oo4y1y7DP"},{"title":"【附谱】初学者进阶必练推荐《起风了》","author":"电子马龙","meta":"38.1万播放 · 04:34 · 动态谱","url":"https://www.bilibili.com/video/BV1qk4y1C7iS"}]},{"id":"pl_064","star":3,"title":"《Call of Silence》（进击的巨人 OST）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"伟康 106.7万播放 · 3★","scoreBadge":"免费完整4P教学","scoreText":"含演示 + 3 段教学共 4P，106 万播放神级教程，纯跟视频免费学通","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《call of silence》指弹吉他｜这么简单确定你不想学？（共 4P）","author":"伟康吉他教室","meta":"106.7万播放 · 15:54","url":"https://www.bilibili.com/video/BV1qx4y1e7Zq"}]},{"id":"pl_065","star":3,"title":"《教父主题曲 The Godfather》","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu 30万 · 免费网盘谱 · 3★","scoreBadge":"简介免费网盘谱","scoreText":"画面自带五线/六线谱，简介直接附免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"电影史殿堂级忧郁旋律，中低音质感极强。","videos":[{"title":"好听有教学！电影《教父》插曲 The Godfather【附谱】","author":"Pirafu","meta":"30.1万播放 · 06:00 · 免费网盘谱","url":"https://www.bilibili.com/video/BV12b411p7gk"}]},{"id":"pl_066","star":3,"title":"《D 调卡农 Canon in D》完整进阶版","category":"经典/古典/民谣","tuning":"Dropped D（6弦降D）","isStandard":false,"starSource":"大智 73分钟保姆课 + Pirafu/王坚 · 3★","scoreBadge":"简介免费网盘谱","scoreText":"Pirafu 附免费网盘谱；王坚 210 万播放附免费谱；大智 73 分钟保姆级全曲拆解","scoreUrl":"","scoreUrlLabel":"","note":"练完 2★ 极简版卡农后，升级挑战这首完整炫技 D 调卡农！","videos":[{"title":"可循环一生的吉他曲《卡农》Canon 指弹独奏附免费谱","author":"王坚吉他","meta":"210.5万播放 · 31:50 · 附免费谱","url":"https://www.bilibili.com/video/BV177411F7vf"},{"title":"好听有教学！D调卡农 Canon in D | Sky Guitar","author":"Pirafu","meta":"10.7万播放 · 10:30 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1ZE41157UR"},{"title":"卡农 Canon in D 保姆式吉他独奏教学（完整 73 分钟）","author":"大智吉他","meta":"4.3万播放 · 73:42 · 免费领谱","url":"https://www.bilibili.com/video/BV1Dv4y1y7Je"},{"title":"【大智有谱】卡农 Canon in D 完整演奏示范","author":"大智吉他","meta":"4.9万播放 · 04:24","url":"https://www.bilibili.com/video/BV1eP411F7ve"}]},{"id":"pl_067","star":3,"title":"《海阔天空》- Beyond","category":"华语流行","tuning":"标准调弦","isStandard":true,"starSource":"伟康 37.4万 · 3★","scoreBadge":"免费完整视频课","scoreText":"伟康 28 分钟完整免费视频拆解","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《海阔天空》吉他教程｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"37.4万播放 · 27:57","url":"https://www.bilibili.com/video/BV12d4y1w7rZ"}]},{"id":"pl_068","star":3,"title":"《未闻花名 secret base》","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"伟康 37.1万 · 3★","scoreBadge":"免费完整视频课","scoreText":"伟康 17 分钟完整教学，二次元催泪神曲","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《未闻花名》详细的指弹教学｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"37.1万播放 · 17:07","url":"https://www.bilibili.com/video/BV19X4y1w7tD"}]},{"id":"pl_069","star":3,"title":"《鸟之诗》（Air 主题曲）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"伟康 36万 · 3★","scoreBadge":"免费完整视频课","scoreText":"伟康 16 分钟保姆级教学","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《鸟之诗》教学篇｜这么简单确定你不想学？","author":"伟康吉他教室","meta":"36.0万播放 · 15:59","url":"https://www.bilibili.com/video/BV11kmmYiEZy"}]},{"id":"pl_070","star":3,"title":"《美丽的神话》带歌词简谱完整版","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"漫漫学童 3★","scoreBadge":"视频动态谱+简谱","scoreText":"5 分钟完整全曲，画面带歌词、简谱与同步六线谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《美丽的神话》带歌词带简谱的指弹谱！Ⅰ 难度★★★","author":"吉他-漫漫学童","meta":"4.7万播放 · 05:01 · 动态谱","url":"https://www.bilibili.com/video/BV1WB4y157JG"}]},{"id":"pl_071","star":3,"title":"《秋叶 Autumn Leaves》爵士标准曲","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu / Jin-Sung Lee · 免费网盘谱 · 3★","scoreBadge":"简介免费网盘谱","scoreText":"画面同步五线/六线谱 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"超高级爵士氛围，弹出来瞬间像咖啡馆驻场大神！","videos":[{"title":"《秋叶》Autumn Leaves | Jin-Sung Lee【附谱】","author":"Pirafu","meta":"5.2万播放 · 03:28 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1bh4y1B7xk"}]},{"id":"pl_072","star":3,"title":"《神秘园之歌 Song from a Secret Garden》","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu · 免费网盘谱 · 3★","scoreBadge":"简介免费网盘谱","scoreText":"画面同步谱面 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"好听有教学!《神秘园之歌》Song from a Secret Garden","author":"Pirafu","meta":"3.4万播放 · 06:05 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1BE411e7m8"}]},{"id":"pl_073","star":3,"title":"《星空 Lyphard Melody》理查德·克莱德曼","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu / Jinsung Lee · 免费网盘谱 · 3★","scoreBadge":"简介免费网盘谱","scoreText":"画面同步谱面 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"理查德·克莱德曼《Lyphard Melody/星空》| Jinsung Lee【附谱】","author":"Pirafu","meta":"2.2万播放 · 05:05 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1Kb421J7oA"}]},{"id":"pl_074","star":3,"title":"《十一月的某一天 Un Dia de Noviembre》","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"古典名曲 · Pirafu 免费网盘谱 · 3★","scoreBadge":"简介免费网盘谱","scoreText":"12 分钟完整带谱教学 + 免费百度网盘谱","scoreUrl":"","scoreUrlLabel":"","note":"古巴吉他大师布劳威尔代表作，忧郁深情天花板。","videos":[{"title":"好听有教学！《十一月的某一天》Un Dia de Noviembre","author":"Pirafu","meta":"2.9万播放 · 12:00 · 免费网盘谱","url":"https://www.bilibili.com/video/BV14E411877J"}]},{"id":"pl_075","star":3,"title":"《安娜小笺 / 镜中的安娜》","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"大智吉他完整教学 · 3★","scoreBadge":"公众号免费领谱","scoreText":"大智吉他完整独奏教学 + 公众号免费领谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《安娜小笺》/《镜中的安娜》完整吉他独奏教学【大智吉他课堂】","author":"大智吉他","meta":"5073播放 · 完整教学","url":"https://www.bilibili.com/video/BV1Cx7Y6LE8T"}]},{"id":"pl_076","star":3,"title":"《爱尔兰画眉》指弹经典必学金曲","category":"欧美/指弹名曲","tuning":"标准调弦 / Dropped D","isStandard":false,"starSource":"王坚吉他教学 · 3★","scoreBadge":"附免费谱","scoreText":"王坚 28 分钟精讲，指弹初级到中级经典必练","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【王坚吉他教学】《爱尔兰画眉》吉他指弹教学｜指弹吉他初级必学金曲","author":"王坚吉他","meta":"1.8万播放 · 28:32","url":"https://www.bilibili.com/video/BV1z5411W77j"}]},{"id":"pl_077","star":3,"title":"《黑鸟 Blackbird》- 披头士 Beatles","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"王坚附谱 · 3★","scoreBadge":"视频附免费谱","scoreText":"经典木吉他指弹名作，画面同步谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"【披头士金曲】黑鸟｜Blackbird｜王坚指弹吉他独奏【附吉他谱】","author":"王坚吉他","meta":"4761播放 · 02:34 · 附谱","url":"https://www.bilibili.com/video/BV1Xv411t7Kz"}]},{"id":"pl_078","star":3,"title":"《等待的风》指弹独奏","category":"欧美/指弹名曲","tuning":"特殊调弦（见视频）","isStandard":false,"starSource":"王坚附谱 · 3★","scoreBadge":"视频附免费谱","scoreText":"王坚附谱演示","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《等待的风》指弹吉他｜王坚（附谱）","author":"王坚吉他","meta":"4557播放 · 03:45 · 附谱","url":"https://www.bilibili.com/video/BV1Bs41167hA"}]},{"id":"pl_079","star":4,"title":"《奇迹的山》- 岸部真明（现代指弹敲门砖）","category":"欧美/指弹名曲","tuning":"特殊调弦 DADGAD（或 Open D）","isStandard":false,"starSource":"元子弹免费专栏原谱 + 6版教学 · 4★","scoreBadge":"免费专栏原谱直达","scoreText":"元子弹公开 B 站免费专栏原谱（cv2603488），与他的 111 分钟 7P 教学 100% 完全一致！漫漫学童另附简谱对照版","scoreUrl":"https://www.bilibili.com/read/cv2603488","scoreUrlLabel":"打开免费专栏原谱 cv2603488","note":"现代指弹必弹里程碑！用本页顶部调音器切到 DADGAD，配右侧免费原谱和 7P 教学一拍不差。","videos":[{"title":"【元子弹】《奇迹の山》指弹整曲演示（★ 简介含免费专栏原谱 cv2603488）","author":"元子弹吉他","meta":"99.1万播放 · 04:32 · 原版原谱","url":"https://www.bilibili.com/video/BV1Db41137kU"},{"title":"【元子弹】岸部真明《奇迹的山》完整指弹教学（111 分钟 7P 谱例同步）","author":"元子弹吉他","meta":"93.1万播放 · 111:32 · 7P精讲","url":"https://www.bilibili.com/video/BV1Xb41137rM"},{"title":"《奇迹的山》难度★★☆ 简谱对照版（动态谱）","author":"吉他-漫漫学童","meta":"7658播放 · 04:23 · 简谱对照","url":"https://www.bilibili.com/video/BV1LK411U7x9"},{"title":"【鲸语堂】岸部真明《奇迹的山》单 P 超详细指弹教学（Open D 调弦）","author":"鲸语堂本人","meta":"3.6万播放 · 12:39","url":"https://www.bilibili.com/video/BV1CJ411P7ec"},{"title":"【奇迹之山】岸部真明官方本人弹奏解说","author":"岸部真明官方","meta":"7.2万播放 · 08:48","url":"https://www.bilibili.com/video/BV1LS4y1p76y"},{"title":"【标准调音版参考】岸部真明《奇迹的山》吉他指弹演示","author":"吉他老杨","meta":"1.7万播放 · 04:35 · 免拧弦版","url":"https://www.bilibili.com/video/BV1SYzEY6E9H"}]},{"id":"pl_080","star":4,"title":"《花之舞 Flower Dance》- DJ Okawari","category":"欧美/指弹名曲","tuning":"标准调弦（见原谱说明）","isStandard":true,"starSource":"大智吉他 · 8页免费高清原谱直达 · 4★","scoreBadge":"免费专栏原谱直达","scoreText":"大智吉他已在 B 站专栏直接公开 8 张完整高清免费乐谱图片（cv43738044），点右侧绿色按钮直看！","scoreUrl":"https://www.bilibili.com/read/cv43738044","scoreUrlLabel":"打开 8 页免费高清原谱 cv43738044","note":"B 站播放量最高的唯美纯音乐之一，8 页完整高清原谱免费直开！","videos":[{"title":"大智吉他《花之舞 Flower Dance》8 页完整高清免费专栏乐谱（直达）","author":"大智吉他","meta":"B站专栏直看 · 8张完整谱图","url":"https://www.bilibili.com/read/cv43738044"}]},{"id":"pl_081","star":4,"title":"《巴赫无伴奏大提琴组曲 Prelude BWV 1007》","category":"经典/古典/民谣","tuning":"Dropped D（6弦降D）","isStandard":false,"starSource":"Sky Guitar 4★ · 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"封面标 ★★★★☆，画面同步五线/六线谱 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"巴赫最著名的流动前奏曲，18.7 万播放，练完左右手功力大增！","videos":[{"title":"4星难度！巴赫 无伴奏大提琴组曲 Prelude BWV 1007 | Sky Guitar【附谱】","author":"Pirafu","meta":"18.7万播放 · 08:40 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1iJ411Y7TP"}]},{"id":"pl_082","star":4,"title":"《月光奏鸣曲 第一乐章》- 贝多芬","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu / Jinsung Lee · 免费网盘谱 · 4★","scoreBadge":"简介免费网盘谱","scoreText":"画面同步五线/六线谱，简介直附免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"沉静肃穆的连绵三连音，吉他版极具魅力。","videos":[{"title":"贝多芬《月光奏鸣曲》1st Movement | Jinsung Lee【附谱】","author":"Pirafu","meta":"2.0万播放 · 05:33 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1nL3JzPEci"}]},{"id":"pl_083","star":4,"title":"《Memory》（音乐剧《猫》主题曲）","category":"动漫/影视OST","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu 不简单好听 · 免费网盘谱 · 4★","scoreBadge":"简介免费网盘谱","scoreText":"11 分钟详细带谱教学 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"不简单好听有教学！音乐剧《猫》主题曲 Memory","author":"Pirafu","meta":"3.5万播放 · 11:20 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1BE411S7bT"}]},{"id":"pl_084","star":4,"title":"《风中尘埃 Dust in the Wind》- Kansas","category":"欧美/指弹名曲","tuning":"标准调弦 · Travis Picking 巅峰","isStandard":true,"starSource":"Pirafu 不简单好听 · 免费网盘谱 · 4★","scoreBadge":"简介免费网盘谱","scoreText":"7 分钟同步带谱教学 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"练大拇指交替低音（Travis Picking）的摇滚民谣天花板！","videos":[{"title":"不简单好听有教学！风中尘埃 Dust in the Wind - Kansas","author":"Pirafu","meta":"1.5万播放 · 07:23 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1yJ41137Xn"}]},{"id":"pl_085","star":4,"title":"《回忆组曲 第一乐章 Evocacion》- 梅林","category":"经典/古典/民谣","tuning":"标准调弦","isStandard":true,"starSource":"Pirafu · 免费网盘谱 · 4★","scoreBadge":"简介免费网盘谱","scoreText":"画面同步谱面 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"好听有教学！梅林 回忆组曲 第一乐章 Evocacion","author":"Pirafu","meta":"2.3万播放 · 05:23 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1XJ411R7mY"}]},{"id":"pl_086","star":4,"title":"《Fight》- 押尾光太郎神曲","category":"欧美/指弹名曲","tuning":"特殊调弦（押尾打板）","isStandard":false,"starSource":"王坚吉他附谱 · 4★","scoreBadge":"视频附免费谱","scoreText":"7.8 万播放附谱演示，现代美式/日式打板指弹燃曲代表","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"打磨3个月的指弹吉他神曲《Fight》，超好听！「附谱」","author":"王坚吉他","meta":"7.8万播放 · 02:41 · 附谱","url":"https://www.bilibili.com/video/BV1Ab411x7A1"}]},{"id":"pl_087","star":4,"title":"《Brett's Boogie》箱琴指弹布鲁斯","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"王坚免费谱 · 4★","scoreBadge":"标题明标免费吉他谱","scoreText":"超帅箱琴布鲁斯，带免费吉他谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"指弹布鲁斯《Brett's Boogie》【免费吉他谱】箱琴布鲁斯","author":"王坚吉他","meta":"7834播放 · 02:25 · 免费谱","url":"https://www.bilibili.com/video/BV1fh411o71X"}]},{"id":"pl_088","star":4,"title":"《Song For George》- Eric Johnson","category":"欧美/指弹名曲","tuning":"标准调弦","isStandard":true,"starSource":"王坚附谱 · 4★","scoreBadge":"视频附免费谱","scoreText":"吉他大师 Eric Johnson 名作，画面同步附谱","scoreUrl":"","scoreUrlLabel":"","note":"","videos":[{"title":"《Song For George》指弹吉他独奏｜王坚｜附谱","author":"王坚吉他","meta":"1372播放 · 02:12 · 附谱","url":"https://www.bilibili.com/video/BV1rW41117L2"}]},{"id":"pl_089","star":5,"title":"《钟 La Campanella》帕格尼尼 / 李斯特","category":"经典/古典/民谣","tuning":"标准调弦 · 高把位炫技","isStandard":true,"starSource":"Sky Guitar 5★ 天花板 · 免费网盘谱","scoreBadge":"简介免费网盘谱","scoreText":"10.1 万播放 5★ 炫技挑战，画面同步五线/六线谱 + 简介免费百度网盘曲谱","scoreUrl":"","scoreUrlLabel":"","note":"长期天花板目标！先收藏着，哪天练成就是全场焦点。","videos":[{"title":"有亿点难!《钟》La Campanella | Sky Guitar（5星挑战）","author":"Pirafu","meta":"10.1万播放 · 09:40 · 免费网盘谱","url":"https://www.bilibili.com/video/BV1Q24y1F72G"}]}];
+const STAR_META = {
+  1: { label: '⭐ 1 星 · 零基础入门', desc: '单音或极简低音、标准调弦、免横按' },
+  2: { label: '⭐⭐ 2 星 · 新手主力黄金歌单', desc: '华语流行/宫崎骏/民谣，大量标准调弦+免费动态谱' },
+  3: { label: '⭐⭐⭐ 3 星 · 进阶主力曲库', desc: '完整流行金曲、动漫 OST 与经典独奏' },
+  4: { label: '⭐⭐⭐⭐ 4 星 · 中高阶指弹名曲', desc: '含《奇迹的山》《花之舞》免费原谱直达及古典/布鲁斯名作' },
+  5: { label: '⭐⭐⭐⭐⭐ 5 星 · 大师 / 天花板挑战', desc: '超高难炫技经典（免费网盘谱）' }
+};
+
+/* =========================================================
+   4. STATE & PERSISTENCE
+   ========================================================= */
+const STORAGE_KEY = 'fingerstyle_workbench_v6_free';
+let state = {
+  checkInDates: [],
+  todayChecks: {},
+  selectedPlan: '30',
+  hiddenSteps: [],
+  deletedSongs: [],
+  songProgress: {},
+  favSongs: {}
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  state = Object.assign(state, saved);
+} catch (e) {}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateHeaderStats();
+}
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function getActiveSongs() {
+  const del = new Set(state.deletedSongs);
+  return PLAYLIST.filter(s => !del.has(s.id));
+}
+function updateHeaderStats() {
+  const active = getActiveSongs();
+  document.getElementById('statDays').textContent = state.checkInDates.length;
+  document.getElementById('statActiveSongs').textContent = active.length;
+  document.getElementById('statMastered').textContent = active.filter(s => state.songProgress[s.id] === 'mastered').length;
+  const tc = document.getElementById('trashCount');
+  if (tc) tc.textContent = state.deletedSongs.length;
+}
+
+/* =========================================================
+   5. TABS & COPY HELPER
+   ========================================================= */
+function switchTab(tabName) {
+  stopMetronome();
+  stopDrillPlay();
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+function copyUrl(url, btnEl) {
+  const done = () => {
+    if (!btnEl) return;
+    const old = btnEl.textContent;
+    btnEl.textContent = '✅ 已复制';
+    setTimeout(() => { btnEl.textContent = old; }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+  } else {
+    fallbackCopy(url, done);
+  }
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  if (cb) cb();
+}
+
+/* =========================================================
+   6. TUNER & METRONOME
+   ========================================================= */
+const TUNER_PRESETS = {
+  standard: [
+    { s:6, note:'E2', hz:'82.4 Hz', name:'6弦(最粗)' }, { s:5, note:'A2', hz:'110 Hz', name:'5弦' },
+    { s:4, note:'D3', hz:'146.8 Hz', name:'4弦' }, { s:3, note:'G3', hz:'196 Hz', name:'3弦' },
+    { s:2, note:'B3', hz:'246.9 Hz', name:'2弦' }, { s:1, note:'E4', hz:'329.6 Hz', name:'1弦(最细)' }
+  ],
+  dropd: [
+    { s:6, note:'D2', hz:'73.4 Hz', name:'6弦(降D)' }, { s:5, note:'A2', hz:'110 Hz', name:'5弦' },
+    { s:4, note:'D3', hz:'146.8 Hz', name:'4弦' }, { s:3, note:'G3', hz:'196 Hz', name:'3弦' },
+    { s:2, note:'B3', hz:'246.9 Hz', name:'2弦' }, { s:1, note:'E4', hz:'329.6 Hz', name:'1弦(最细)' }
+  ],
+  dadgad: [
+    { s:6, note:'D2', hz:'73.4 Hz', name:'6弦(D)' }, { s:5, note:'A2', hz:'110 Hz', name:'5弦(A)' },
+    { s:4, note:'D3', hz:'146.8 Hz', name:'4弦(D)' }, { s:3, note:'G3', hz:'196 Hz', name:'3弦(G)' },
+    { s:2, note:'A3', hz:'220 Hz', name:'2弦(A)' }, { s:1, note:'D4', hz:'293.7 Hz', name:'1弦(D)' }
+  ]
+};
+let currentTunerPreset = 'standard';
+function renderTuner() {
+  const row = document.getElementById('tunerRow');
+  row.innerHTML = '';
+  (TUNER_PRESETS[currentTunerPreset] || TUNER_PRESETS.standard).forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'tuner-btn';
+    b.innerHTML = `<div class="s-num">${item.name}</div><div class="s-note">${item.note}</div><div class="s-hz">${item.hz}</div>`;
+    b.addEventListener('click', () => {
+      playGuitarNote(item.s, 0, currentTunerPreset, 0.92, 2.6);
+      b.classList.add('ringing');
+      setTimeout(() => b.classList.remove('ringing'), 550);
+    });
+    row.appendChild(b);
+  });
+}
+document.getElementById('tunerModeSelect').addEventListener('change', e => { currentTunerPreset = e.target.value; renderTuner(); });
+document.getElementById('toneModeSelect').addEventListener('change', e => {
+  guitarToneMode = e.target.value;
+  stringBufferCache.clear();
+  if (guitarWarmLP) guitarWarmLP.frequency.value = guitarToneMode === 'nylon' ? 3500 : 6200;
+  strumChord('G');
+});
+
+let metroTimer = null, metroBeat = 0, metroBpm = 65, metroBeatsPerBar = 4;
+function renderMetroDots() {
+  const wrap = document.getElementById('metroDots');
+  wrap.innerHTML = '';
+  for (let i = 0; i < metroBeatsPerBar; i++) {
+    const d = document.createElement('span'); d.className = 'metro-dot'; wrap.appendChild(d);
+  }
+}
+function stopMetronome() {
+  if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
+  document.getElementById('metroToggleBtn').textContent = '▶ 开启节拍器';
+  document.querySelectorAll('.metro-dot').forEach(d => d.className = 'metro-dot');
+}
+function startMetronome() {
+  stopMetronome(); metroBeat = 0;
+  document.getElementById('metroToggleBtn').textContent = '⏹ 关闭节拍器';
+  const tick = () => {
+    const isAccent = metroBeat === 0;
+    playMetronomeClick(isAccent);
+    document.querySelectorAll('.metro-dot').forEach((d, idx) => {
+      d.className = 'metro-dot' + (idx === metroBeat ? (isAccent ? ' beat-1' : ' beat-on') : '');
+    });
+    metroBeat = (metroBeat + 1) % metroBeatsPerBar;
+  };
+  tick();
+  metroTimer = setInterval(tick, Math.round(60000 / metroBpm));
+}
+function setMetronomeBpm(bpm) {
+  metroBpm = Math.max(40, Math.min(160, Number(bpm) || 65));
+  document.getElementById('metroSlider').value = metroBpm;
+  document.getElementById('metroBpmText').textContent = metroBpm;
+  if (metroTimer) startMetronome();
+}
+document.getElementById('metroSlider').addEventListener('input', e => setMetronomeBpm(e.target.value));
+document.getElementById('metroMeter').addEventListener('change', e => { metroBeatsPerBar = Number(e.target.value); renderMetroDots(); if (metroTimer) startMetronome(); });
+document.getElementById('metroToggleBtn').addEventListener('click', () => metroTimer ? stopMetronome() : startMetronome());
+
+/* =========================================================
+   7. INLINE SVG DRILL TAB RENDERER & LIVE PLAYER
+   ========================================================= */
+function cleanChordKey(c) {
+  if (!c) return null;
+  const k = String(c).replace(/\(.*\)/g, '').trim();
+  return CHORD_DB[k] ? k : null;
+}
+
+function buildMiniChordSvg(chordKey, cx, topY) {
+  const ch = CHORD_DB[chordKey];
+  if (!ch) return '';
+  const dx = 6.2, dy = 7.4;
+  const w = dx * 5;
+  const x0 = cx - w / 2;
+  const y0 = topY + 18;
+  let g = `<g class="svg-mini-chord" data-chord="${chordKey}">`;
+  g += `<rect class="mc-bg" x="${x0 - 6}" y="${topY}" width="${w + 12}" height="52" rx="5" fill="#FFFFFF" stroke="#E5DACB" stroke-width="0.9"/>`;
+  g += `<text x="${cx}" y="${topY + 10.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#945225">${chordKey}</text>`;
+  g += `<line x1="${x0}" y1="${y0}" x2="${x0 + w}" y2="${y0}" stroke="#2C221E" stroke-width="2"/>`;
+  for (let f = 1; f <= 4; f++) {
+    const fy = y0 + f * dy;
+    g += `<line x1="${x0}" y1="${fy}" x2="${x0 + w}" y2="${fy}" stroke="#CBBFAE" stroke-width="0.7"/>`;
+  }
+  for (let i = 0; i < 6; i++) {
+    const sx = x0 + i * dx;
+    g += `<line x1="${sx}" y1="${y0}" x2="${sx}" y2="${y0 + 4 * dy}" stroke="#7A6A5E" stroke-width="0.8"/>`;
+    const fret = ch.frets[i], finger = ch.fingers[i];
+    if (fret === -1) {
+      g += `<text x="${sx}" y="${y0 - 2}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#B84A39">×</text>`;
+    } else if (fret === 0) {
+      g += `<circle cx="${sx}" cy="${y0 - 4}" r="1.8" fill="none" stroke="#3D7A5A" stroke-width="0.9"/>`;
+    } else if (fret >= 1 && fret <= 4) {
+      const fy = y0 + (fret - 0.5) * dy;
+      g += `<circle cx="${sx}" cy="${fy}" r="3.1" fill="#2C221E"/>`;
+      if (finger) g += `<text x="${sx}" y="${fy + 2}" text-anchor="middle" font-size="5.3" font-weight="800" fill="#FFFFFF">${finger}</text>`;
+    }
+  }
+  g += `</g>`;
+  return g;
+}
+
+function formatBeatCount(beatPos) {
+  const whole = Math.floor(beatPos + 0.001) + 1;
+  const frac = beatPos - Math.floor(beatPos + 0.001);
+  if (Math.abs(frac) < 0.05) return String(whole);
+  if (Math.abs(frac - 0.5) < 0.08) return '&';
+  return '·';
+}
+
+function buildDrillTabHtml(measures, activeFlatIdx) {
+  let html = '';
+  let flatCounter = 0;
+  const startFlatMap = {};
+  measures.forEach((m, mi) => { startFlatMap[mi] = flatCounter; flatCounter += m.steps.length; });
+
+  const avgSteps = measures.reduce((a, m) => a + m.steps.length, 0) / Math.max(1, measures.length);
+  const perRow = avgSteps >= 7 ? 2 : (measures.length <= 4 ? measures.length : (measures.length === 5 ? 3 : (measures.length === 6 ? 3 : 4)));
+
+  const rows = [];
+  let curRow = [];
+  measures.forEach((m, mi) => {
+    curRow.push({ m, mi });
+    if (curRow.length === perRow) { rows.push({ sec: curRow[0].m.sec || null, items: curRow }); curRow = []; }
+  });
+  if (curRow.length > 0) rows.push({ sec: curRow[0].m.sec || null, items: curRow });
+
+  rows.forEach(row => {
+    if (row.sec) html += `<div class="sheet-section-title">${row.sec}</div>`;
+    const hasMiniChord = row.items.some(({ m }) => m.steps.some(st => cleanChordKey(st.c)));
+    const svgW = 860, leftClefW = 36, rightPad = 10;
+    const topChordH = hasMiniChord ? 62 : 24;
+    const stringGap = 14;
+    const staffTop = topChordH;
+    const staffBottom = staffTop + 5 * stringGap;
+    const beamY = staffBottom + 26;
+    const beatLabelY = beamY + 15;
+    const rhY = beatLabelY + 15;
+    const svgH = rhY + 8;
+
+    const usableW = svgW - leftClefW - rightPad;
+    const measW = usableW / row.items.length;
+
+    let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
+    for (let s = 0; s < 6; s++) {
+      const sy = staffTop + s * stringGap;
+      svg += `<line x1="2" y1="${sy}" x2="${svgW - rightPad}" y2="${sy}" stroke="${s >= 3 ? '#9A8B7C' : '#B7A99A'}" stroke-width="${s >= 3 ? 1.25 : 1}"/>`;
+    }
+    svg += `<line x1="2" y1="${staffTop}" x2="2" y2="${staffBottom}" stroke="#2C221E" stroke-width="2.2"/>`;
+    svg += `<text x="19" y="${staffTop + 18}" text-anchor="middle" font-size="14" font-weight="900" fill="#2C221E">T</text>`;
+    svg += `<text x="19" y="${staffTop + 40}" text-anchor="middle" font-size="14" font-weight="900" fill="#2C221E">A</text>`;
+    svg += `<text x="19" y="${staffTop + 62}" text-anchor="middle" font-size="14" font-weight="900" fill="#2C221E">B</text>`;
+    svg += `<line x1="${leftClefW}" y1="${staffTop}" x2="${leftClefW}" y2="${staffBottom}" stroke="#2C221E" stroke-width="1.2"/>`;
+
+    row.items.forEach(({ m, mi }, rIdx) => {
+      const mx = leftClefW + rIdx * measW;
+      const padL = 16, padR = 14, innerW = measW - padL - padR;
+      svg += `<text x="${mx + 4}" y="${staffTop - 5}" font-size="9.5" font-weight="700" fill="#9E8F80">M${mi + 1}</text>`;
+      svg += `<line x1="${mx + measW}" y1="${staffTop}" x2="${mx + measW}" y2="${staffBottom}" stroke="#2C221E" stroke-width="${mi === measures.length - 1 ? 2.4 : 1.3}"/>`;
+
+      const totalDur = m.steps.reduce((acc, st) => acc + st.d, 0) || 4;
+      let accBeat = 0;
+      const pts = m.steps.map((st, si) => {
+        const beatPos = accBeat;
+        const x = mx + padL + (beatPos / totalDur) * innerW;
+        accBeat += st.d;
+        return { st, si, fIdx: startFlatMap[mi] + si, beatPos, x };
+      });
+
+      // Beams for 8th notes
+      let i = 0;
+      while (i < pts.length) {
+        const p = pts[i];
+        if (p.st.d < 1) {
+          const grp = [p];
+          const beatBucket = Math.floor(p.beatPos + 0.001);
+          let j = i + 1;
+          while (j < pts.length && pts[j].st.d < 1 && Math.floor(pts[j].beatPos + 0.001) === beatBucket) {
+            grp.push(pts[j]); j++;
+          }
+          if (grp.length >= 2) {
+            svg += `<line x1="${grp[0].x}" y1="${beamY}" x2="${grp[grp.length - 1].x}" y2="${beamY}" stroke="#2C221E" stroke-width="3" stroke-linecap="square"/>`;
+          } else {
+            svg += `<path d="M ${p.x} ${beamY} Q ${p.x + 7} ${beamY - 4} ${p.x + 8} ${beamY - 10}" fill="none" stroke="#2C221E" stroke-width="1.9"/>`;
+          }
+          i += grp.length;
+        } else { i++; }
+      }
+
+      pts.forEach((p, idx) => {
+        const { st, fIdx, beatPos, x } = p;
+        const isPlaying = fIdx === activeFlatIdx;
+        const nextX = idx < pts.length - 1 ? pts[idx + 1].x : (mx + measW - 4);
+        const colW = Math.max(20, Math.min(34, nextX - x - 2));
+
+        const chKey = cleanChordKey(st.c);
+        if (chKey && hasMiniChord) svg += buildMiniChordSvg(chKey, x, 2);
+        else if (st.c && !chKey) svg += `<text x="${x}" y="${staffTop - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#B86B35">${st.c}</text>`;
+
+        svg += `<g class="svg-step-hit" data-fidx="${fIdx}">`;
+        svg += `<rect class="hit-bg" x="${x - colW / 2}" y="${staffTop - 3}" width="${colW}" height="${svgH - staffTop}" rx="5" fill="${isPlaying ? 'rgba(184, 107, 53, 0.24)' : 'transparent'}" stroke="${isPlaying ? '#B86B35' : 'none'}" stroke-width="1.5"/>`;
+
+        const lowestStr = Math.max(...st.n.map(nt => nt[0]));
+        const stemTopY = staffTop + (lowestStr - 1) * stringGap + 9;
+        if (st.d >= 3) {
+          svg += `<line x1="${x + 12}" y1="${beamY - 8}" x2="${Math.min(nextX - 8, x + 55)}" y2="${beamY - 8}" stroke="#9E8F80" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+        } else if (st.d === 2) {
+          svg += `<line x1="${x}" y1="${staffBottom + 9}" x2="${x}" y2="${beamY}" stroke="#2C221E" stroke-width="1.6"/>`;
+        } else {
+          svg += `<line x1="${x}" y1="${Math.min(stemTopY, staffBottom + 2)}" x2="${x}" y2="${beamY}" stroke="#2C221E" stroke-width="1.45"/>`;
+        }
+
+        st.n.forEach(([strNum, fret, isBass]) => {
+          const ny = staffTop + (strNum - 1) * stringGap;
+          const isHarm = st.fx === 'harm' && !isBass;
+          const isMute = st.fx === 'mute' && !isBass;
+          const labelTxt = isMute ? '×' : (isHarm ? `<${fret}>` : String(fret));
+          const nw = isHarm ? 26 : (fret >= 10 ? 18 : 14);
+          const bgFill = isPlaying ? (isBass ? '#3C5A4B' : '#B86B35') : (isHarm ? '#EBF4FA' : (isMute ? '#EFEAE4' : (isBass ? '#E8F3EC' : '#FFFDF9')));
+          const txtFill = isPlaying ? '#FFFFFF' : (isHarm ? '#1F5678' : (isMute ? '#6E5D53' : (isBass ? '#2B4A3A' : '#2C221E')));
+          svg += `<rect x="${x - nw / 2}" y="${ny - 7}" width="${nw}" height="14" rx="3.5" fill="${bgFill}"/>`;
+          svg += `<text x="${x}" y="${ny + 4.2}" text-anchor="middle" font-size="${isHarm ? '10' : '11.5'}" font-weight="800" font-family="ui-monospace, Consolas, monospace" fill="${txtFill}">${labelTxt}</text>`;
+        });
+
+        if ((st.fx === 'arp' || st.fx === 'strumD') && st.n.length >= 2) {
+          const minS = Math.min(...st.n.map(nt => nt[0])), maxS = Math.max(...st.n.map(nt => nt[0]));
+          const ay1 = staffTop + (minS - 1) * stringGap - 3, ay2 = staffTop + (maxS - 1) * stringGap + 3, ax = x - 11;
+          if (st.fx === 'arp') {
+            let dPath = `M ${ax} ${ay2}`;
+            const segs = Math.max(4, Math.round((ay2 - ay1) / 7)), segH = (ay2 - ay1) / segs;
+            for (let k = 0; k < segs; k++) dPath += ` Q ${ax + (k % 2 === 0 ? -2.3 : 2.3)} ${ay2 - (k + 0.5) * segH} ${ax} ${ay2 - (k + 1) * segH}`;
+            svg += `<path d="${dPath}" fill="none" stroke="#B86B35" stroke-width="1.5"/><polygon points="${ax},${ay1 - 3} ${ax - 2.6},${ay1 + 1.5} ${ax + 2.6},${ay1 + 1.5}" fill="#B86B35"/>`;
+          } else {
+            svg += `<line x1="${ax}" y1="${ay1}" x2="${ax}" y2="${ay2 - 2}" stroke="#2F6B8E" stroke-width="1.8"/><polygon points="${ax},${ay2 + 3} ${ax - 3},${ay2 - 2.5} ${ax + 3},${ay2 - 2.5}" fill="#2F6B8E"/>`;
+          }
+        }
+
+        if (st.link && idx < pts.length - 1) {
+          const np = pts[idx + 1];
+          const mel1 = st.n.find(nt => !nt[2]) || st.n[0], mel2 = np.st.n.find(nt => !nt[2]) || np.st.n[0];
+          const y1 = staffTop + (mel1[0] - 1) * stringGap, y2 = staffTop + (mel2[0] - 1) * stringGap, midX = (x + np.x) / 2;
+          const arcY = Math.min(y1, y2) - 7;
+          if (st.link === 'S') {
+            const up = mel2[1] >= mel1[1];
+            svg += `<line x1="${x + 8}" y1="${y1 + (up ? 3 : -3)}" x2="${np.x - 8}" y2="${y2 + (up ? -3 : 3)}" stroke="#B86B35" stroke-width="1.8"/>`;
+            svg += `<path d="M ${x + 3} ${arcY} Q ${midX} ${arcY - 7} ${np.x - 3} ${arcY}" fill="none" stroke="#B86B35" stroke-width="1.2"/><text x="${midX}" y="${arcY - 6}" text-anchor="middle" font-size="9" font-weight="900" fill="#B86B35">S</text>`;
+          } else {
+            const col = st.link === 'H' ? '#2F6B8E' : '#9C3E56';
+            svg += `<path d="M ${x + 3} ${arcY} Q ${midX} ${arcY - 8} ${np.x - 3} ${arcY}" fill="none" stroke="${col}" stroke-width="1.4"/><text x="${midX}" y="${arcY - 6.5}" text-anchor="middle" font-size="9" font-weight="900" fill="${col}">${st.link}</text>`;
+          }
+        }
+
+        const bLbl = formatBeatCount(beatPos);
+        svg += `<text x="${x}" y="${beatLabelY}" text-anchor="middle" font-size="9.5" font-weight="${bLbl === '&' ? '500' : '800'}" fill="${bLbl === '1' ? '#B86B35' : '#8C7A6B'}">${bLbl}</text>`;
+        if (st.rh) svg += `<text x="${x}" y="${rhY}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${st.rh.includes('重') || st.rh.includes('强') ? '#B84A39' : '#7D6B5E'}">${st.rh}</text>`;
+        svg += `</g>`;
+      });
+    });
+    svg += `</svg>`;
+    html += `<div class="svg-sheet-row">${svg}</div>`;
+  });
+  return html;
+}
+
+function flattenMeasures(measures) {
+  const flat = [];
+  measures.forEach((m, mi) => m.steps.forEach((st, si) => flat.push(Object.assign({}, st, { mIdx: mi, sIdx: si, isBarStart: si === 0 }))));
+  return flat;
+}
+
+let activeDrillPlay = { stepId: null, drillId: null, timer: null, idx: 0, rate: 0.85, loop: true };
+
+function stopDrillPlay() {
+  if (activeDrillPlay.timer) { clearTimeout(activeDrillPlay.timer); activeDrillPlay.timer = null; }
+  const prevStep = activeDrillPlay.stepId, prevDrill = activeDrillPlay.drillId;
+  activeDrillPlay.stepId = null; activeDrillPlay.drillId = null;
+  if (prevStep && prevDrill) {
+    const slot = document.getElementById('tab-slot-' + prevStep);
+    if (slot) mountDrillTabInto(slot, prevStep, prevDrill, -1);
+    const btn = document.getElementById('play-btn-' + prevStep);
+    if (btn) btn.textContent = '▶ 播放跟弹';
+  }
+}
+
+function mountDrillTabInto(slotEl, stepId, drillId, activeIdx) {
+  const d = DRILL_TABS[drillId];
+  if (!d) return;
+  slotEl.innerHTML = buildDrillTabHtml(d.measures, activeIdx);
+  slotEl.querySelectorAll('.svg-step-hit').forEach(el => {
+    el.addEventListener('click', () => startDrillPlay(stepId, drillId, Number(el.dataset.fidx)));
+  });
+  slotEl.querySelectorAll('.svg-mini-chord').forEach(el => {
+    el.addEventListener('click', e => { e.stopPropagation(); strumChord(el.dataset.chord); });
+  });
+}
+
+function startDrillPlay(stepId, drillId, startIdx = 0) {
+  const d = DRILL_TABS[drillId];
+  if (!d) return;
+  if (activeDrillPlay.stepId && activeDrillPlay.stepId !== stepId) stopDrillPlay();
+  if (activeDrillPlay.timer) clearTimeout(activeDrillPlay.timer);
+
+  const flat = flattenMeasures(d.measures);
+  activeDrillPlay.stepId = stepId;
+  activeDrillPlay.drillId = drillId;
+  activeDrillPlay.idx = startIdx;
+
+  const btn = document.getElementById('play-btn-' + stepId);
+  if (btn) btn.textContent = '⏹ 停止';
+
+  const tick = () => {
+    if (activeDrillPlay.stepId !== stepId) return;
+    const st = flat[activeDrillPlay.idx];
+    const nextSt = flat[activeDrillPlay.idx + 1] || null;
+    const prevSt = activeDrillPlay.idx > 0 ? flat[activeDrillPlay.idx - 1] : null;
+    const ms = Math.round((60000 / (d.bpm * activeDrillPlay.rate)) * st.d);
+    playStepAudio(st, nextSt, prevSt, 'standard', ms);
+    const slot = document.getElementById('tab-slot-' + stepId);
+    if (slot) mountDrillTabInto(slot, stepId, drillId, activeDrillPlay.idx);
+    activeDrillPlay.idx++;
+    if (activeDrillPlay.idx >= flat.length) {
+      if (activeDrillPlay.loop) {
+        activeDrillPlay.idx = 0;
+        activeDrillPlay.timer = setTimeout(tick, ms);
+      } else {
+        activeDrillPlay.timer = setTimeout(stopDrillPlay, ms);
+      }
+    } else {
+      activeDrillPlay.timer = setTimeout(tick, ms);
+    }
+  };
+  tick();
+}
+
+/* =========================================================
+   8. 4-DURATION DAILY TRAINING ROUTINE
+   ========================================================= */
+let activeCountdown = { id: null, sec: 0, timer: null };
+let collapsedTabMap = {};
+let allTabsCollapsed = false;
+
+function renderPlanSwitcher() {
+  const wrap = document.getElementById('planSwitcher');
+  wrap.innerHTML = '';
+  ['30', '60', '90', '120'].forEach(k => {
+    const p = TRAINING_PLANS[k];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'plan-card-btn' + (state.selectedPlan === k ? ' active' : '');
+    btn.innerHTML = `
+      <div class="plan-time">${p.timeLabel}</div>
+      <div class="plan-label">${p.name}（${p.steps.length} 步）</div>
+      <div class="plan-hint">${p.hint}</div>`;
+    btn.addEventListener('click', () => {
+      stopDrillPlay();
+      if (activeCountdown.timer) { clearInterval(activeCountdown.timer); activeCountdown = { id:null, sec:0, timer:null }; }
+      state.selectedPlan = k;
+      saveState();
+      renderPlanSwitcher();
+      renderRoutine();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderRoutine() {
+  const plan = TRAINING_PLANS[state.selectedPlan] || TRAINING_PLANS['30'];
+  const hiddenSet = new Set(state.hiddenSteps);
+  const visibleSteps = plan.steps.filter(s => !hiddenSet.has(s.id));
+  const hiddenCount = plan.steps.length - visibleSteps.length;
+
+  const resetBtn = document.getElementById('resetPlanStepsBtn');
+  resetBtn.style.display = hiddenCount > 0 ? 'inline-flex' : 'none';
+  resetBtn.textContent = `↺ 恢复本档被删步骤（${hiddenCount}）`;
+
+  document.getElementById('planFlowBar').innerHTML = '<strong style="color:var(--ink);">🗺️ 顺序：</strong>' + visibleSteps.map((s, i) =>
+    `<span class="flow-node ${s.isRest ? 'is-rest' : ''}">${s.phase} ${s.mins}分</span>${i < visibleSteps.length - 1 ? '<span class="flow-arrow">→</span>' : ''}`
+  ).join('');
+
+  const tKey = todayStr();
+  const checkedMap = state.todayChecks[tKey] || {};
+  const doneCount = visibleSteps.filter(s => checkedMap[s.id]).length;
+  const totalMins = visibleSteps.reduce((acc, s) => acc + s.mins, 0);
+
+  document.getElementById('activePlanTitle').textContent = `${plan.timeLabel} · ${plan.name}（共 ${totalMins} 分钟）`;
+  document.getElementById('activePlanProgressText').textContent = `已完成 ${doneCount} / ${visibleSteps.length} 步`;
+  document.getElementById('activePlanProgressFill').style.width = visibleSteps.length ? `${Math.round((doneCount / visibleSteps.length) * 100)}%` : '0%';
+
+  const list = document.getElementById('routineList');
+  list.innerHTML = '';
+  visibleSteps.forEach((step, idx) => {
+    const isDone = !!checkedMap[step.id];
+    const hasDrill = Boolean(step.drillId && DRILL_TABS[step.drillId]);
+    const isCollapsed = !!collapsedTabMap[step.id];
+    const row = document.createElement('div');
+    row.className = 'routine-item' + (isDone ? ' done' : '') + (step.isRest ? ' is-rest' : '');
+    const timerTxt = (activeCountdown.id === step.id && activeCountdown.timer)
+      ? String(Math.floor(activeCountdown.sec / 60)).padStart(2,'0') + ':' + String(activeCountdown.sec % 60).padStart(2,'0')
+      : String(step.mins).padStart(2,'0') + ':00';
+
+    const drillBoxHtml = hasDrill ? `
+      <div class="drill-tab-box ${isCollapsed ? 'collapsed' : ''}" id="tab-box-${step.id}">
+        <div class="drill-bar">
+          <button type="button" class="btn btn-sm btn-primary" id="play-btn-${step.id}" data-act="play" data-id="${step.id}" data-drill="${step.drillId}">${activeDrillPlay.stepId === step.id ? '⏹ 停止' : '▶ 播放跟弹'}</button>
+          <div class="speed-group" data-step="${step.id}">
+            <button type="button" class="speed-btn ${activeDrillPlay.rate === 0.65 ? 'active' : ''}" data-rate="0.65">0.65x</button>
+            <button type="button" class="speed-btn ${activeDrillPlay.rate === 0.85 ? 'active' : ''}" data-rate="0.85">0.85x</button>
+            <button type="button" class="speed-btn ${activeDrillPlay.rate === 1 ? 'active' : ''}" data-rate="1">1.0x</button>
+          </div>
+          <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" class="drill-loop-cb" ${activeDrillPlay.loop ? 'checked' : ''}> 循环
+          </label>
+          <span class="tab-legend-mini">绿底=拇指低音 P ｜ 点任意拍跳转 ｜ 点上方和弦图听音</span>
+        </div>
+        <div id="tab-slot-${step.id}"></div>
+      </div>` : '';
+
+    row.innerHTML = `
+      <div class="step-top-row">
+        <div class="routine-left">
+          <div class="step-badge">${isDone ? '✓' : (idx + 1)}</div>
+          <div class="routine-meta">
+            <h3><span class="phase-pill">${step.phase}</span>${step.title} <span style="font-weight:600;color:var(--accent);font-size:13px;">（${step.mins} 分钟）</span></h3>
+            <div class="r-cue">${step.cue}</div>
+          </div>
+        </div>
+        <div class="routine-actions">
+          <span class="timer-display" id="cd-${step.id}">${timerTxt}</span>
+          <button type="button" class="btn btn-sm" data-act="timer" data-id="${step.id}">${activeCountdown.id === step.id && activeCountdown.timer ? '⏸ 暂停' : '⏱ 计时'}</button>
+          ${step.isRest ? '' : `<button type="button" class="btn btn-sm btn-blue" data-act="bpm" data-bpm="${step.bpm}">🥁 ${step.bpm} BPM</button>`}
+          ${step.goPlaylist ? '<button type="button" class="btn btn-sm btn-primary" data-act="gotopl">🎵 去歌单挑歌 →</button>' : ''}
+          ${hasDrill ? `<button type="button" class="btn btn-sm" data-act="toggleTab" data-id="${step.id}">${isCollapsed ? '🎼 展开谱' : '🔼 收起谱'}</button>` : ''}
+          <button type="button" class="btn btn-sm ${isDone ? 'btn-green' : ''}" data-act="check" data-id="${step.id}">${isDone ? '✓ 已完成' : '打勾'}</button>
+          <button type="button" class="btn btn-sm btn-danger" data-act="hide" data-id="${step.id}" title="隐藏此项">✕</button>
+        </div>
+      </div>
+      ${drillBoxHtml}`;
+    list.appendChild(row);
+
+    if (hasDrill) {
+      const slot = document.getElementById('tab-slot-' + step.id);
+      if (slot) mountDrillTabInto(slot, step.id, step.drillId, activeDrillPlay.stepId === step.id ? activeDrillPlay.idx : -1);
+    }
+  });
+
+  list.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.act, id = btn.dataset.id;
+      if (act === 'check') {
+        const k = todayStr();
+        if (!state.todayChecks[k]) state.todayChecks[k] = {};
+        state.todayChecks[k][id] = !state.todayChecks[k][id];
+        saveState(); renderRoutine();
+      } else if (act === 'bpm') {
+        setMetronomeBpm(btn.dataset.bpm); startMetronome();
+      } else if (act === 'timer') {
+        toggleCountdown(id);
+      } else if (act === 'play') {
+        if (activeDrillPlay.stepId === id) stopDrillPlay();
+        else startDrillPlay(id, btn.dataset.drill, 0);
+      } else if (act === 'toggleTab') {
+        collapsedTabMap[id] = !collapsedTabMap[id]; renderRoutine();
+      } else if (act === 'gotopl') {
+        switchTab('playlist');
+      } else if (act === 'hide') {
+        if (activeDrillPlay.stepId === id) stopDrillPlay();
+        if (!state.hiddenSteps.includes(id)) state.hiddenSteps.push(id);
+        saveState(); renderRoutine();
+      }
+    });
+  });
+
+  list.querySelectorAll('.speed-btn').forEach(sb => {
+    sb.addEventListener('click', () => {
+      activeDrillPlay.rate = Number(sb.dataset.rate);
+      list.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.rate) === activeDrillPlay.rate));
+    });
+  });
+  list.querySelectorAll('.drill-loop-cb').forEach(cb => {
+    cb.addEventListener('change', () => {
+      activeDrillPlay.loop = cb.checked;
+      list.querySelectorAll('.drill-loop-cb').forEach(x => { x.checked = activeDrillPlay.loop; });
+    });
+  });
+}
+
+document.getElementById('toggleAllTabsBtn').addEventListener('click', e => {
+  allTabsCollapsed = !allTabsCollapsed;
+  const plan = TRAINING_PLANS[state.selectedPlan] || TRAINING_PLANS['30'];
+  plan.steps.forEach(s => { collapsedTabMap[s.id] = allTabsCollapsed; });
+  e.target.textContent = allTabsCollapsed ? '🎼 展开全部练习谱' : '🔼 收起全部练习谱';
+  renderRoutine();
+});
+
+function toggleCountdown(id) {
+  const plan = TRAINING_PLANS[state.selectedPlan] || TRAINING_PLANS['30'];
+  const step = plan.steps.find(x => x.id === id);
+  if (!step) return;
+  if (activeCountdown.timer && activeCountdown.id === id) {
+    clearInterval(activeCountdown.timer); activeCountdown.timer = null; renderRoutine(); return;
+  }
+  if (activeCountdown.timer) clearInterval(activeCountdown.timer);
+  activeCountdown = { id, sec: step.mins * 60, timer: null };
+  activeCountdown.timer = setInterval(() => {
+    activeCountdown.sec--;
+    const el = document.getElementById('cd-' + id);
+    if (el) el.textContent = String(Math.floor(activeCountdown.sec / 60)).padStart(2,'0') + ':' + String(activeCountdown.sec % 60).padStart(2,'0');
+    if (activeCountdown.sec <= 0) {
+      clearInterval(activeCountdown.timer); activeCountdown.timer = null;
+      playMetronomeClick(true); setTimeout(() => playMetronomeClick(true), 220);
+      const k = todayStr(); if (!state.todayChecks[k]) state.todayChecks[k] = {};
+      state.todayChecks[k][id] = true; saveState(); renderRoutine();
+    }
+  }, 1000);
+  renderRoutine();
+}
+
+document.getElementById('resetPlanStepsBtn').addEventListener('click', () => {
+  const plan = TRAINING_PLANS[state.selectedPlan] || TRAINING_PLANS['30'];
+  const ids = new Set(plan.steps.map(s => s.id));
+  state.hiddenSteps = state.hiddenSteps.filter(id => !ids.has(id));
+  saveState(); renderRoutine();
+});
+document.getElementById('finishDayBtn').addEventListener('click', () => {
+  const k = todayStr();
+  if (!state.checkInDates.includes(k)) {
+    state.checkInDates.push(k); saveState();
+    alert('🎉 今日已打卡！已累计练琴 ' + state.checkInDates.length + ' 天！');
+  } else {
+    alert('今天已经打过卡啦，适当休息明天继续！');
+  }
+});
+
+/* =========================================================
+   9. STAR-RATED PLAYLIST + STICKY TOC + ONE-CLICK DELETE/UNDO
+   ========================================================= */
+let plStarFilter = 'all', plQuery = '', plProgFilter = 'all', plOnlyStandard = false, plOnlyDirectFree = false;
+let tocExpandedTiers = { 1: true, 2: true, 3: false, 4: false, 5: false };
+let lastDeletedSongId = null, toastTimer = null;
+
+function getFilteredSongs() {
+  const q = plQuery.trim().toLowerCase();
+  return getActiveSongs().filter(s => {
+    if (plStarFilter !== 'all' && String(s.star) !== plStarFilter) return false;
+    if (plOnlyStandard && !s.isStandard) return false;
+    if (plOnlyDirectFree && !(s.scoreUrl || s.scoreBadge.includes('免费') || s.scoreBadge.includes('网盘') || s.scoreBadge.includes('公版'))) return false;
+    const prog = state.songProgress[s.id] || 'todo';
+    if (plProgFilter === 'fav' && !state.favSongs[s.id]) return false;
+    if (plProgFilter !== 'all' && plProgFilter !== 'fav' && prog !== plProgFilter) return false;
+    if (q) {
+      const hay = (s.title + ' ' + s.category + ' ' + s.tuning + ' ' + s.starSource + ' ' + s.scoreText + ' ' + s.videos.map(v => v.title + ' ' + v.author).join(' ')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function showUndoToast(song) {
+  lastDeletedSongId = song.id;
+  const toast = document.getElementById('undoToast');
+  document.getElementById('undoToastText').textContent = `已从歌单删除 ${song.title}`;
+  toast.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 5000);
+}
+function deleteSong(songId) {
+  const song = PLAYLIST.find(s => s.id === songId);
+  if (!song) return;
+  if (!state.deletedSongs.includes(songId)) {
+    state.deletedSongs.push(songId); saveState(); renderPlaylistAndToc(); showUndoToast(song);
+  }
+}
+function restoreSong(songId) {
+  state.deletedSongs = state.deletedSongs.filter(id => id !== songId);
+  saveState(); renderPlaylistAndToc(); renderTrashModal();
+}
+document.getElementById('undoToastBtn').addEventListener('click', () => {
+  if (lastDeletedSongId) { restoreSong(lastDeletedSongId); lastDeletedSongId = null; }
+  document.getElementById('undoToast').classList.remove('show');
+});
+function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+
+function renderPlaylistAndToc() {
+  const filtered = getFilteredSongs();
+  const grouped = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  filtered.forEach(s => grouped[s.star].push(s));
+
+  const tocEl = document.getElementById('tocContent');
+  let tocHtml = '';
+  [1, 2, 3, 4, 5].forEach(st => {
+    const arr = grouped[st], isOpen = !!tocExpandedTiers[st];
+    tocHtml += `
+      <div class="toc-group">
+        <div style="display:flex;align-items:center;gap:2px;">
+          <button type="button" class="toc-toggle-sub" data-tier="${st}">${isOpen ? '▾' : '▸'}</button>
+          <a href="#tier-${st}" class="toc-tier-row" style="flex:1;">
+            <span>${'⭐'.repeat(st)} ${st} 星</span><span class="toc-count">${arr.length} 首</span>
+          </a>
+        </div>
+        <div class="toc-song-links ${isOpen ? 'open' : ''}">
+          ${arr.length === 0 ? '<div style="font-size:11.5px;color:#999;padding:3px 6px;">暂无曲目</div>' : arr.map((s, i) => `<a class="toc-song-a" href="#card-${s.id}" data-jump="${s.id}">${i + 1}. ${escapeHtml(s.title)}</a>`).join('')}
+        </div>
+      </div>`;
+  });
+  tocEl.innerHTML = tocHtml;
+  tocEl.querySelectorAll('.toc-toggle-sub').forEach(btn => btn.addEventListener('click', () => { const t = Number(btn.dataset.tier); tocExpandedTiers[t] = !tocExpandedTiers[t]; renderPlaylistAndToc(); }));
+  tocEl.querySelectorAll('.toc-song-a').forEach(a => a.addEventListener('click', () => { const c = document.getElementById('card-' + a.dataset.jump); if (c) { c.classList.add('highlight-flash'); setTimeout(() => c.classList.remove('highlight-flash'), 1600); } }));
+
+  const container = document.getElementById('playlistContainer');
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="card" style="text-align:center;padding:36px;color:var(--ink-muted);">当前筛选下暂无匹配曲目</div>';
+    return;
+  }
+
+  let html = '';
+  [1, 2, 3, 4, 5].forEach(st => {
+    const arr = grouped[st];
+    if (arr.length === 0) return;
+    const meta = STAR_META[st];
+    html += `<section class="star-section" id="tier-${st}"><div class="star-section-header"><h2>${meta.label}（共 ${arr.length} 首）</h2><span>${meta.desc}</span></div><div class="song-cards-grid">`;
+    arr.forEach((s, idx) => {
+      const prog = state.songProgress[s.id] || 'todo', isFav = !!state.favSongs[s.id];
+      const isFreeScore = Boolean(s.scoreUrl) || s.scoreBadge.includes('免费') || s.scoreBadge.includes('网盘') || s.scoreBadge.includes('公版');
+      const scoreLinkHtml = s.scoreUrl ? `<div class="vl-actions"><button type="button" class="vl-copy" data-copy="${escapeAttr(s.scoreUrl)}">📋 复制谱链</button><a class="vl-go" style="background:var(--green);" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="${escapeAttr(s.scoreUrl)}">📄 ${escapeHtml(s.scoreUrlLabel || '打开原谱')} ↗</a></div>` : '';
+      const videosHtml = s.videos.map(v => {
+        const bvMatch = (v.url || '').match(/BV[A-Za-z0-9]+/);
+        const cvMatch = (v.url || '').match(/read\/cv(\d+)/);
+        const idTag = bvMatch ? bvMatch[0] : (cvMatch ? 'cv' + cvMatch[1] : '');
+        const appScheme = bvMatch ? ('bilibili://video/' + bvMatch[0]) : (cvMatch ? ('bilibili://article/' + cvMatch[1]) : '');
+        const appBtn = appScheme ? `<a class="vl-app" href="${appScheme}" title="iPad/手机直接唤起B站App">📱 App直开</a>` : '';
+        return `<div class="video-link-card"><div style="flex:1;min-width:210px;"><div class="vl-title">📺 ${escapeHtml(v.title)}</div><div class="vl-meta">UP主：${escapeHtml(v.author)} ｜ ${escapeHtml(v.meta)}${idTag ? ' ｜ ' + idTag : ''}</div></div><div class="vl-actions"><button type="button" class="vl-copy" data-copy="${escapeAttr(v.url)}">📋 复制</button>${appBtn}<a class="vl-go" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="${escapeAttr(v.url)}">看教学 ↗</a></div></div>`;
+      }).join('');
+      html += `<article class="pl-card ${isFav ? 'is-fav' : ''}" id="card-${s.id}"><div class="pl-top"><div class="pl-title-wrap"><div class="pl-title">${idx + 1}. ${escapeHtml(s.title)}</div><div class="pl-badges"><span class="tag star-${s.star}">${'⭐'.repeat(s.star)} ${escapeHtml(s.starSource)}</span><span class="tag ${s.isStandard ? 'tag-std' : 'tag-alt'}">${s.isStandard ? '✓ 标准调弦' : '⚠ ' + escapeHtml(s.tuning)}</span>${s.isStandard && s.tuning !== '标准调弦' ? `<span class="tag tag-cat">${escapeHtml(s.tuning)}</span>` : ''}<span class="tag tag-cat">${escapeHtml(s.category)}</span><span class="tag ${isFreeScore ? 'tag-score-free' : 'tag-score-vid'}">📄 ${escapeHtml(s.scoreBadge)}</span></div></div><div class="pl-actions"><button type="button" class="fav-btn ${isFav ? 'active' : ''}" data-fav="${s.id}">${isFav ? '★ 已收藏' : '☆ 收藏'}</button><select class="status-select pl-prog-sel" data-prog="${s.id}"><option value="todo"${prog === 'todo' ? ' selected' : ''}>○ 未练</option><option value="learning"${prog === 'learning' ? ' selected' : ''}>🔥 正在练</option><option value="mastered"${prog === 'mastered' ? ' selected' : ''}>✅ 已拿下</option></select><button type="button" class="btn btn-sm btn-danger pl-del-btn" data-del="${s.id}">🗑️ 删除</button></div></div>${s.note ? `<div class="pl-note">💡 ${escapeHtml(s.note)}</div>` : ''}<div class="score-bar ${isFreeScore ? 'has-free' : ''}"><span>📄 <strong>曲谱：</strong>${escapeHtml(s.scoreText)}</span>${scoreLinkHtml}</div><div class="video-list">${videosHtml}</div></article>`;
+    });
+    html += `</div></section>`;
+  });
+  container.innerHTML = html;
+
+  container.querySelectorAll('.pl-del-btn').forEach(btn => btn.addEventListener('click', () => deleteSong(btn.dataset.del)));
+  container.querySelectorAll('.fav-btn').forEach(btn => btn.addEventListener('click', () => { const id = btn.dataset.fav; if (state.favSongs[id]) delete state.favSongs[id]; else state.favSongs[id] = true; saveState(); renderPlaylistAndToc(); }));
+  container.querySelectorAll('.pl-prog-sel').forEach(sel => sel.addEventListener('change', () => { state.songProgress[sel.dataset.prog] = sel.value; saveState(); if (plProgFilter !== 'all') renderPlaylistAndToc(); }));
+  container.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => copyUrl(btn.dataset.copy, btn)));
+}
+
+document.getElementById('plSearch').addEventListener('input', e => { plQuery = e.target.value; renderPlaylistAndToc(); });
+document.getElementById('plProgFilter').addEventListener('change', e => { plProgFilter = e.target.value; renderPlaylistAndToc(); });
+document.querySelectorAll('.toolbar-box .chip').forEach(ch => ch.addEventListener('click', () => { document.querySelectorAll('.toolbar-box .chip').forEach(c => c.classList.remove('active')); ch.classList.add('active'); plStarFilter = ch.dataset.star; renderPlaylistAndToc(); }));
+document.getElementById('onlyStandardCheck').addEventListener('change', e => { plOnlyStandard = e.target.checked; renderPlaylistAndToc(); });
+document.getElementById('onlyDirectFreeCheck').addEventListener('change', e => { plOnlyDirectFree = e.target.checked; renderPlaylistAndToc(); });
+let allTocOpen = false;
+document.getElementById('tocExpandAllBtn').addEventListener('click', e => { allTocOpen = !allTocOpen; [1,2,3,4,5].forEach(t => tocExpandedTiers[t] = allTocOpen); e.target.textContent = allTocOpen ? '收起歌名' : '展开歌名'; renderPlaylistAndToc(); });
+
+function renderTrashModal() {
+  const body = document.getElementById('trashModalBody');
+  const delSongs = state.deletedSongs.map(id => PLAYLIST.find(s => s.id === id)).filter(Boolean);
+  if (delSongs.length === 0) { body.innerHTML = '<div style="text-align:center;color:var(--ink-muted);padding:24px 0;">回收站是空的。</div>'; return; }
+  body.innerHTML = delSongs.map(s => `<div class="trash-row"><div><div style="font-weight:700;font-size:13.5px;">${escapeHtml(s.title)}</div><div style="font-size:12px;color:var(--ink-muted);">${'⭐'.repeat(s.star)} ${escapeHtml(s.starSource)}</div></div><button type="button" class="btn btn-sm btn-green" data-restore="${s.id}">↺ 恢复</button></div>`).join('');
+  body.querySelectorAll('[data-restore]').forEach(btn => btn.addEventListener('click', () => restoreSong(btn.dataset.restore)));
+}
+document.getElementById('openTrashBtn').addEventListener('click', () => { renderTrashModal(); document.getElementById('trashModal').classList.add('open'); });
+document.getElementById('closeTrashBtn').addEventListener('click', () => document.getElementById('trashModal').classList.remove('open'));
+document.getElementById('trashModal').addEventListener('click', e => { if (e.target.id === 'trashModal') document.getElementById('trashModal').classList.remove('open'); });
+document.getElementById('restoreAllBtn').addEventListener('click', () => { state.deletedSongs = []; saveState(); renderPlaylistAndToc(); renderTrashModal(); });
+
+document.getElementById('exportMdBtn').addEventListener('click', () => {
+  const active = getActiveSongs();
+  let mdOut = `# 我的指弹吉他星级歌单（保留 ${active.length} 首）\n\n> 导出日期：${todayStr()}\n\n`;
+  [1, 2, 3, 4, 5].forEach(st => {
+    const arr = active.filter(s => s.star === st);
+    if (arr.length === 0) return;
+    mdOut += `## ${STAR_META[st].label}（${arr.length} 首）\n\n`;
+    arr.forEach((s, i) => {
+      mdOut += `### ${i + 1}. ${s.title}\n- 调弦：${s.tuning} ｜ ${s.starSource}\n- 曲谱：${s.scoreText}${s.scoreUrl ? ' → ' + s.scoreUrl : ''}\n`;
+      s.videos.forEach(v => { mdOut += `- 视频：[${v.title}（${v.author}）](${v.url})\n`; });
+      mdOut += '\n';
+    });
+  });
+  const blob = new Blob([mdOut], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `我的指弹吉他星级歌单_${todayStr()}.md`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+/* =========================================================
+   10. GUIDE TAB: 8 TECHNIQUE SYMBOLS + 15 CHORD WALL
+   ========================================================= */
+const TECH_SYMBOLS = [
+  {
+    sym:'S / sl.', name:'滑弦（Slide）',
+    desc:'右手只拨第 1 个音，左手按紧不松手，沿着琴弦直接滑到目标品位，弹出丝滑的国风或抒情韵味。',
+    svg:'<svg viewBox="0 0 180 44" width="170" height="42"><line x1="8" y1="26" x2="172" y2="26" stroke="#B7A99A" stroke-width="1.2"/><text x="48" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#2C221E">3</text><line x1="60" y1="29" x2="118" y2="21" stroke="#B86B35" stroke-width="2"/><path d="M 52 17 Q 90 6 126 17" fill="none" stroke="#B86B35" stroke-width="1.3"/><text x="90" y="10" text-anchor="middle" font-size="10" font-weight="900" fill="#B86B35">S</text><text x="130" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#2C221E">5</text></svg>',
+    demo: () => playSlideNote(1, 3, 5, 'standard', 0.36, 0.92)
+  },
+  {
+    sym:'⌒ H', name:'击弦（Hammer-on）',
+    desc:'右手先拨低音（如空弦 0），右手不再拨，左手手指像小锤子一样垂直有力砸下高品位（如 2 品）出声。',
+    svg:'<svg viewBox="0 0 180 44" width="170" height="42"><line x1="8" y1="26" x2="172" y2="26" stroke="#B7A99A" stroke-width="1.2"/><text x="50" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#2C221E">0</text><path d="M 56 17 Q 90 5 124 17" fill="none" stroke="#2F6B8E" stroke-width="1.6"/><text x="90" y="10" text-anchor="middle" font-size="10" font-weight="900" fill="#2F6B8E">H</text><text x="130" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#2C221E">2</text></svg>',
+    demo: () => { playGuitarNote(3, 0, 'standard', 0.9, 0.8, 0); playGuitarNote(3, 2, 'standard', 0.72, 1.1, 0.24); }
+  },
+  {
+    sym:'⌒ P', name:'勾弦（Pull-off）',
+    desc:'与击弦相反：右手先拨高品位（如 2 品），接着左手手指往下轻微一勾带响低音（如空弦 0），右手不拨。',
+    svg:'<svg viewBox="0 0 180 44" width="170" height="42"><line x1="8" y1="26" x2="172" y2="26" stroke="#B7A99A" stroke-width="1.2"/><text x="50" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#2C221E">2</text><path d="M 56 17 Q 90 5 124 17" fill="none" stroke="#9C3E56" stroke-width="1.6"/><text x="90" y="10" text-anchor="middle" font-size="10" font-weight="900" fill="#9C3E56">P</text><text x="130" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#2C221E">0</text></svg>',
+    demo: () => { playGuitarNote(1, 3, 'standard', 0.9, 0.7, 0); playGuitarNote(1, 0, 'standard', 0.74, 1.2, 0.24); }
+  },
+  {
+    sym:'<12>', name:'自然泛音（Harmonic）',
+    desc:'左手手指「轻轻搭在 12 品金属品丝正上方」（千万别压死到指板！），右手拨响瞬间左手立刻抬离，发出八音盒般清脆钟声。',
+    svg:'<svg viewBox="0 0 180 44" width="170" height="42"><line x1="8" y1="22" x2="172" y2="22" stroke="#B7A99A" stroke-width="1.2"/><rect x="70" y="12" width="40" height="20" rx="5" fill="#EBF4FA" stroke="#7FB2D3" stroke-width="1.2"/><text x="90" y="26" text-anchor="middle" font-size="12" font-weight="900" fill="#1F5678">&lt;12&gt;</text></svg>',
+    demo: () => { playHarmonicNote(1, 12, 'standard', 0.9, 2.2, 0); playHarmonicNote(2, 12, 'standard', 0.85, 2.2, 0.14); playHarmonicNote(3, 12, 'standard', 0.85, 2.2, 0.28); }
+  },
+  {
+    sym:'⌇ ↑', name:'琶音 / 爬音（Arpeggio）',
+    desc:'看到和弦左侧的竖波浪线，不要同时僵硬捏响，而是像竖琴一样从低音弦到高音弦快速错开（哗啦～）依次拨响，曲尾最出彩。',
+    svg:'<svg viewBox="0 0 180 44" width="170" height="42"><line x1="14" y1="10" x2="166" y2="10" stroke="#C9BCAF"/><line x1="14" y1="22" x2="166" y2="22" stroke="#C9BCAF"/><line x1="14" y1="34" x2="166" y2="34" stroke="#C9BCAF"/><path d="M 74 37 Q 70 33 74 29 Q 78 25 74 21 Q 70 17 74 13 Q 78 9 74 7" fill="none" stroke="#B86B35" stroke-width="1.8"/><polygon points="74,3 71,8 77,8" fill="#B86B35"/><text x="92" y="14" font-size="11" font-weight="800" fill="#2C221E">3</text><text x="92" y="26" font-size="11" font-weight="800" fill="#2C221E">0</text><text x="92" y="38" font-size="11" font-weight="800" fill="#2B4A3A">3</text></svg>',
+    demo: () => { [[6,3],[3,0],[2,0],[1,3]].forEach(([s,f], i) => playGuitarNote(s, f, 'standard', 0.82, 2.1, i * 0.055)); }
+  },
+  {
+    sym:'↓ / ↑', name:'下扫 / 上扫（Strum）',
+    desc:'蓝色向下箭头（或 Π）表示从粗弦往细弦轻快下扫；绿色向上箭头（或 V）表示食指指甲背从细弦往粗弦轻挑上扫。',
+    svg:'<svg viewBox="0 0 180 44" width="170" height="42"><line x1="14" y1="12" x2="166" y2="12" stroke="#C9BCAF"/><line x1="14" y1="22" x2="166" y2="22" stroke="#C9BCAF"/><line x1="14" y1="32" x2="166" y2="32" stroke="#C9BCAF"/><line x1="60" y1="8" x2="60" y2="33" stroke="#2F6B8E" stroke-width="2"/><polygon points="60,38 56,31 64,31" fill="#2F6B8E"/><line x1="118" y1="11" x2="118" y2="36" stroke="#3D7A5A" stroke-width="2"/><polygon points="118,6 114,13 122,13" fill="#3D7A5A"/></svg>',
+    demo: () => { [[6,3],[5,2],[4,0],[3,0],[2,0],[1,3]].forEach(([s,f], i) => playGuitarNote(s, f, 'standard', 0.72, 1.3, i * 0.016)); [[1,3],[2,0],[3,0],[4,0]].forEach(([s,f], i) => playGuitarNote(s, f, 'standard', 0.68, 1.1, 0.36 + i * 0.016)); }
+  },
+  {
+    sym:'×', name:'拍弦 / 闷音（Mute / Slap）',
+    desc:'六线谱上标 × 表示不要弹实音，而是右手拇指侧或掌根轻拍低音弦发出清脆「嚓/咚」的节奏鼓点声，流行指弹超常用！',
+    svg:'<svg viewBox="0 0 180 44" width="170" height="42"><line x1="14" y1="14" x2="166" y2="14" stroke="#C9BCAF"/><line x1="14" y1="28" x2="166" y2="28" stroke="#C9BCAF"/><rect x="81" y="7" width="18" height="14" rx="4" fill="#EFEAE4"/><text x="90" y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#6E5D53">×</text><rect x="81" y="21" width="18" height="14" rx="4" fill="#EFEAE4"/><text x="90" y="32" text-anchor="middle" font-size="13" font-weight="900" fill="#6E5D53">×</text></svg>',
+    demo: () => { playMutedPercussion(0.95, 0); playMutedPercussion(0.85, 0.32); }
+  },
+  {
+    sym:'│• / 3', name:'附点长短拍 & 三连音',
+    desc:'符干旁带黑点（│•）表示延长一半时值（如 1 拍变 1.5 拍，产生摇曳感）；3 条连杠下标 3 表示 1 拍均匀弹 3 个音（如《爱的罗曼史》）。',
+    svg:'<svg viewBox="0 0 180 44" width="170" height="42"><line x1="48" y1="8" x2="48" y2="30" stroke="#2C221E" stroke-width="1.8"/><circle cx="56" cy="24" r="2.8" fill="#2C221E"/><line x1="106" y1="8" x2="106" y2="28" stroke="#2C221E" stroke-width="1.5"/><line x1="124" y1="8" x2="124" y2="28" stroke="#2C221E" stroke-width="1.5"/><line x1="142" y1="8" x2="142" y2="28" stroke="#2C221E" stroke-width="1.5"/><line x1="106" y1="28" x2="142" y2="28" stroke="#2C221E" stroke-width="3"/><text x="124" y="40" text-anchor="middle" font-size="10" font-weight="900" fill="#6E5D53">3</text></svg>',
+    demo: () => { playGuitarNote(1, 7, 'standard', 0.85, 0.6, 0); playGuitarNote(2, 0, 'standard', 0.72, 0.6, 0.17); playGuitarNote(3, 0, 'standard', 0.72, 0.6, 0.34); playGuitarNote(1, 5, 'standard', 0.85, 0.9, 0.51); }
+  }
+];
+
+
+
+
+
+const techGrid = document.getElementById('techSymbolsGrid');
+TECH_SYMBOLS.forEach(item => {
+  const card = document.createElement('div'); card.className = 'tech-card';
+  card.innerHTML = `<div class="tech-head"><span class="tech-name">${item.name}</span><span class="tech-sym">${item.sym}</span></div><div class="tech-svg-box">${item.svg}</div><div class="tech-desc">${item.desc}</div><div class="tech-play-hint">🎧 点击试听音效</div>`;
+  card.addEventListener('click', item.demo); techGrid.appendChild(card);
+});
+
+const wall = document.getElementById('allChordsWall');
+Object.keys(CHORD_DB).forEach(k => {
+  const ch = CHORD_DB[k];
+  const div = document.createElement('div'); div.className = 'chord-card';
+  div.innerHTML = `<div class="ch-name">${ch.name}</div>${buildChordSvg(ch)}<div class="ch-tip">${ch.tip}</div>`;
+  div.addEventListener('click', () => strumChord(k)); wall.appendChild(div);
+});
+
+/* iPadOS / iOS Safari Web Audio First-Touch Unlock */
+let iosAudioUnlocked = false;
+function unlockIosAudio() {
+  if (iosAudioUnlocked) return;
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const silent = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = silent;
+    src.connect(ctx.destination);
+    src.start(0);
+    iosAudioUnlocked = true;
+  } catch (e) {}
+}
+window.addEventListener('touchstart', unlockIosAudio, { passive: true });
+window.addEventListener('pointerdown', unlockIosAudio, { passive: true });
+
+/* Backup / Restore Progress JSON (PC <-> iPad sync) */
+document.getElementById('backupStateBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `指弹吉他进度备份_${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.getElementById('restoreStateBtn').addEventListener('click', () => {
+  document.getElementById('restoreStateFile').click();
+});
+document.getElementById('restoreStateFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      if (typeof parsed !== 'object' || !parsed) throw new Error('格式无效');
+      state = Object.assign(state, parsed);
+      saveState();
+      renderPlanSwitcher();
+      renderRoutine();
+      renderPlaylistAndToc();
+      alert('✅ 已成功恢复打卡、收藏与删歌记录！');
+    } catch (err) {
+      alert('导入失败：请选择本工具导出的 .json 备份文件。');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+  e.target.value = '';
+});
+
+/* Offline Service Worker registration (when hosted over HTTPS / localhost) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+/* BOOTSTRAP */
+renderTuner();
+renderMetroDots();
+renderPlanSwitcher();
+renderRoutine();
+renderPlaylistAndToc();
+updateHeaderStats();
+</script>
+</body>
+</html>
